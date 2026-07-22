@@ -1,0 +1,396 @@
+@import "tailwindcss";
+
+:root {
+  --background: #f5f7fb;
+  --surface: #ffffff;
+  --foreground: #06152e;
+}
+
+@theme inline {
+  --color-navy-950: #06152e;
+  --color-navy-900: #0a1d3d;
+  --color-navy-800: #102b56;
+  --color-teal-800: #006b69;
+  --color-teal-700: #007f7c;
+  --color-teal-600: #009e9b;
+  --color-teal-500: #08b8b5;
+  --color-teal-100: #dff7f6;
+  --color-teal-50: #effbfa;
+  --color-background: var(--background);
+  --color-surface: var(--surface);
+  --color-foreground: var(--foreground);
+  --color-border: #dfe5ed;
+  --color-text-secondary: #647087;
+  --color-warning: #e9a23b;
+  --color-warning-soft: #fff3dc;
+  --color-warning-dark: #855207;
+  --color-danger: #dc6464;
+  --color-danger-soft: #fdeaea;
+  --color-danger-dark: #9d3636;
+  --font-sans: var(--font-dm-sans);
+  --font-heading: var(--font-poppins);
+}
+
+* {
+  border-color: var(--color-border);
+}
+
+html {
+  background: var(--background);
+  scroll-behavior: smooth;
+  scroll-padding-top: 5.5rem;
+}
+
+body {
+  min-height: 100vh;
+  overflow-x: clip;
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-dm-sans), sans-serif;
+}
+
+main,
+header,
+footer {
+  min-width: 0;
+  max-width: 100%;
+}
+
+button,
+a {
+  -webkit-tap-highlight-color: transparent;
+}
+
+.safe-area-bottom {
+  padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
+}
+
+::selection {
+  background: var(--color-teal-100);
+  color: var(--color-navy-950);
+}
+
+@keyframes registration-enter {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes form-error-enter {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes onboarding-exit-forward {
+  to {
+    opacity: 0;
+    transform: translate3d(-20px, -6px, 0);
+  }
+}
+
+@keyframes onboarding-exit-backward {
+  to {
+    opacity: 0;
+    transform: translate3d(20px, 6px, 0);
+  }
+}
+
+@keyframes onboarding-enter-forward {
+  from {
+    opacity: 0;
+    transform: translate3d(24px, 10px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes onboarding-enter-backward {
+  from {
+    opacity: 0;
+    transform: translate3d(-24px, -10px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes preparing-card-enter {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes preparing-pulse {
+  0%,
+  100% {
+    opacity: 0.6;
+    transform: scale(0.94);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.04);
+  }
+}
+
+@keyframes preparing-check-enter {
+  from {
+    opacity: 0;
+    transform: scale(0.88);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes today-enter {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes today-check-enter {
+  from {
+    opacity: 0;
+    transform: scale(0.88);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes today-feedback-enter {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes lesson-enter {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes lesson-balance-update {
+  from {
+    opacity: 0.55;
+    transform: translateY(3px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes lesson-success-enter {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.99);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes mentor-message-enter {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes mentor-thinking-dot {
+  0%,
+  100% {
+    opacity: 0.35;
+    transform: translateY(0);
+  }
+  50% {
+    opacity: 1;
+    transform: translateY(-2px);
+  }
+}
+
+.registration-enter {
+  animation: registration-enter 500ms ease-out both;
+}
+
+.form-error {
+  animation: form-error-enter 180ms ease-out both;
+}
+
+.onboarding-exit-forward {
+  animation: onboarding-exit-forward 170ms ease-in both;
+  pointer-events: none;
+}
+
+.onboarding-exit-backward {
+  animation: onboarding-exit-backward 170ms ease-in both;
+  pointer-events: none;
+}
+
+.onboarding-enter-forward {
+  animation: onboarding-enter-forward 230ms ease-out both;
+}
+
+.onboarding-enter-backward {
+  animation: onboarding-enter-backward 230ms ease-out both;
+}
+
+.preparing-card-enter {
+  animation: preparing-card-enter 420ms ease-out both;
+}
+
+.preparing-pulse {
+  animation: preparing-pulse 1600ms ease-in-out infinite;
+}
+
+.preparing-check-enter {
+  animation: preparing-check-enter 360ms ease-out both;
+}
+
+.today-enter {
+  animation: today-enter 480ms ease-out both;
+}
+
+.today-delay-1 {
+  animation-delay: 60ms;
+}
+
+.today-delay-2 {
+  animation-delay: 120ms;
+}
+
+.today-delay-3 {
+  animation-delay: 190ms;
+}
+
+.today-delay-4 {
+  animation-delay: 260ms;
+}
+
+.today-delay-5 {
+  animation-delay: 330ms;
+}
+
+.today-check-enter {
+  animation: today-check-enter 220ms ease-out both;
+}
+
+.today-feedback-enter {
+  animation: today-feedback-enter 180ms ease-out both;
+}
+
+.lesson-enter {
+  animation: lesson-enter 460ms ease-out both;
+}
+
+.lesson-balance-update {
+  animation: lesson-balance-update 220ms ease-out both;
+}
+
+.lesson-success-enter {
+  animation: lesson-success-enter 320ms ease-out both;
+}
+
+.mentor-message-enter {
+  animation: mentor-message-enter 220ms ease-out both;
+}
+
+.mentor-thinking-dot {
+  display: inline-block;
+  animation: mentor-thinking-dot 700ms ease-in-out infinite;
+}
+
+.mentor-thinking-dot-2 {
+  animation-delay: 100ms;
+}
+
+.mentor-thinking-dot-3 {
+  animation-delay: 200ms;
+}
+
+@utility container-system {
+  width: 100%;
+  max-width: 1080px;
+  margin-inline: auto;
+}
+
+@utility container-landing {
+  width: 100%;
+  max-width: 1240px;
+  margin-inline: auto;
+}
+
+@utility container-form {
+  width: 100%;
+  max-width: 720px;
+  margin-inline: auto;
+}
+
+@utility container-reading {
+  width: 100%;
+  max-width: 720px;
+  margin-inline: auto;
+}
+
+@media (max-width: 767px) and (max-height: 600px) {
+  .mentor-suggestions {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html:focus-within {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+  }
+}

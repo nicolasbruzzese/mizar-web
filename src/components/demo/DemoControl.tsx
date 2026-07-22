@@ -1,0 +1,260 @@
+"use client";
+
+import Image from "next/image";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useState, type ComponentType } from "react";
+import {
+  ArrowLeft,
+  BookOpen,
+  ClipboardCheck,
+  Map,
+  MessageCircle,
+  Play,
+  Presentation,
+  RotateCcw,
+  Sun,
+} from "lucide-react";
+
+import { DemoStatus } from "@/components/demo/DemoStatus";
+import { Badge } from "@/components/ui/Badge";
+import { Button, ButtonLink } from "@/components/ui/Button";
+import { Card } from "@/components/ui/Card";
+import { useDemo } from "@/context/DemoContext";
+
+interface DemoDestination {
+  label: string;
+  description: string;
+  href: string;
+  icon: ComponentType<{ className?: string; "aria-hidden"?: boolean }>;
+}
+
+const directDestinations: DemoDestination[] = [
+  {
+    label: "Entrar directamente a Para hoy",
+    description: "Abrí el tablero con el perfil precargado de Lucía.",
+    href: "/hoy",
+    icon: Sun,
+  },
+  {
+    label: "Abrir Hoja de ruta",
+    description: "Revisá el módulo, las lecciones y el progreso actual.",
+    href: "/plan",
+    icon: Map,
+  },
+  {
+    label: "Abrir Diagnóstico",
+    description: "Iniciá la orientación educativa de Finanzas.",
+    href: "/diagnostico/finanzas",
+    icon: ClipboardCheck,
+  },
+  {
+    label: "Abrir Lección",
+    description: "Entrá a Cómo leer tu flujo de caja.",
+    href: "/leccion/flujo-de-caja",
+    icon: BookOpen,
+  },
+  {
+    label: "Abrir Mentor",
+    description: "Probá el chat contextual con respuestas simuladas.",
+    href: "/mentor",
+    icon: MessageCircle,
+  },
+];
+
+export function DemoControl() {
+  const router = useRouter();
+  const {
+    registration,
+    onboardingCompleted,
+    diagnosticCompleted,
+    assignedLevel,
+    completedLessonIds,
+    completedDailyCardIds,
+    mentorMessages,
+    resetDemo,
+  } = useDemo();
+  const [resetConfirmed, setResetConfirmed] = useState(false);
+
+  function startFullJourney() {
+    resetDemo();
+    router.push("/registro");
+  }
+
+  function handleReset() {
+    const confirmed = window.confirm(
+      "Esto restablece los datos de Lucía y borra el progreso de esta sesión. ¿Querés reiniciar la demo?",
+    );
+    if (!confirmed) return;
+
+    resetDemo();
+    setResetConfirmed(true);
+    window.requestAnimationFrame(() => {
+      document.getElementById("demo-reset-status")?.focus();
+    });
+  }
+
+  return (
+    <main className="min-h-svh bg-background">
+      <header className="border-b border-border bg-surface">
+        <div className="container-system flex min-h-18 items-center justify-between gap-4 px-5 py-3 sm:px-6 lg:px-8">
+          <Link
+            href="/"
+            aria-label="Mizar, volver a la landing"
+            className="shrink-0 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-600 focus-visible:ring-offset-3"
+          >
+            <Image
+              src="/brand/mizar-logo.png.png"
+              alt="Mizar"
+              width={1583}
+              height={489}
+              priority
+              className="h-auto w-[118px] sm:w-[132px]"
+            />
+          </Link>
+          <ButtonLink
+            href="/"
+            variant="ghost"
+            size="sm"
+            leadingIcon={<ArrowLeft aria-hidden="true" size={16} />}
+          >
+            Volver a la landing
+          </ButtonLink>
+        </div>
+      </header>
+
+      <div className="container-system px-5 py-7 sm:px-6 sm:py-10 lg:px-8 lg:py-12">
+        <div className="max-w-3xl">
+          <Badge variant="neutral" className="gap-1.5">
+            <Presentation aria-hidden="true" size={14} />
+            Control de presentación
+          </Badge>
+          <h1 className="mt-4 text-balance font-heading text-3xl font-bold tracking-[-0.035em] text-navy-950 sm:text-4xl">
+            Demo navegable de Mizar
+          </h1>
+          <p className="mt-3 max-w-2xl text-base leading-7 text-text-secondary sm:text-lg">
+            Iniciá el recorrido completo o saltá a una pantalla puntual sin depender de pasos anteriores.
+          </p>
+          <p className="mt-3 text-sm font-medium text-teal-700">
+            Este control existe solo en esta ruta y no forma parte de la experiencia pública.
+          </p>
+        </div>
+
+        <div className="mt-7 grid min-w-0 gap-6 lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start">
+          <div className="min-w-0 space-y-6">
+            <Card className="min-w-0 border-teal-600/25 bg-teal-50 p-5 sm:p-6">
+              <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
+                <div className="min-w-0">
+                  <p className="text-xs font-bold uppercase tracking-[0.16em] text-teal-700">
+                    Recorrido principal
+                  </p>
+                  <h2 className="mt-1.5 font-heading text-xl font-bold text-navy-950">
+                    Empezá desde cero
+                  </h2>
+                  <p className="mt-2 max-w-xl text-sm leading-6 text-text-secondary">
+                    Restablece el estado de la sesión y abre Registro para recorrer todo el prototipo.
+                  </p>
+                </div>
+                <Button
+                  type="button"
+                  size="lg"
+                  onClick={startFullJourney}
+                  leadingIcon={<Play aria-hidden="true" size={18} />}
+                  className="w-full sm:w-auto"
+                >
+                  Comenzar recorrido completo
+                </Button>
+              </div>
+            </Card>
+
+            <section aria-labelledby="demo-direct-title">
+              <div className="mb-3">
+                <p className="text-xs font-bold uppercase tracking-[0.16em] text-teal-700">
+                  Accesos directos
+                </p>
+                <h2 id="demo-direct-title" className="mt-1 font-heading text-xl font-bold text-navy-950">
+                  Elegí qué querés mostrar
+                </h2>
+              </div>
+
+              <div className="grid min-w-0 gap-3 sm:grid-cols-2">
+                {directDestinations.map((destination) => {
+                  const Icon = destination.icon;
+                  return (
+                    <Card key={destination.href} className="min-w-0 p-4 sm:p-5">
+                      <span
+                        aria-hidden="true"
+                        className="flex size-10 items-center justify-center rounded-xl bg-teal-50 text-teal-700 ring-1 ring-inset ring-teal-600/15"
+                      >
+                        <Icon className="size-5" />
+                      </span>
+                      <h3 className="mt-3 font-heading text-base font-bold leading-6 text-navy-950">
+                        {destination.label}
+                      </h3>
+                      <p className="mt-1 min-h-10 text-sm leading-5 text-text-secondary">
+                        {destination.description}
+                      </p>
+                      <ButtonLink
+                        href={destination.href}
+                        variant="outline"
+                        size="sm"
+                        className="mt-4 w-full whitespace-normal text-center"
+                        aria-label={destination.label}
+                      >
+                        {destination.label}
+                      </ButtonLink>
+                    </Card>
+                  );
+                })}
+              </div>
+            </section>
+
+            <Card className="min-w-0 border-danger/25 p-5 shadow-none sm:p-6">
+              <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+                <div>
+                  <h2 className="font-heading text-lg font-bold text-navy-950">Restablecer la sesión</h2>
+                  <p className="mt-1.5 text-sm leading-6 text-text-secondary">
+                    Borra respuestas y progreso en memoria, y recupera el perfil inicial de Lucía.
+                  </p>
+                </div>
+                <Button
+                  type="button"
+                  variant="danger"
+                  onClick={handleReset}
+                  leadingIcon={<RotateCcw aria-hidden="true" size={17} />}
+                  className="w-full sm:w-auto"
+                >
+                  Reiniciar demo
+                </Button>
+              </div>
+              <div className="min-h-6" aria-live="polite">
+                {resetConfirmed ? (
+                  <p
+                    id="demo-reset-status"
+                    tabIndex={-1}
+                    className="mt-3 text-sm font-semibold text-teal-700 outline-none"
+                  >
+                    Demo reiniciada. Los datos iniciales ya están disponibles.
+                  </p>
+                ) : null}
+              </div>
+            </Card>
+          </div>
+
+          <aside className="min-w-0 lg:sticky lg:top-8">
+            <DemoStatus
+              registrationName={registration?.name || "Lucía Fernández"}
+              registrationCompleted={Boolean(registration)}
+              onboardingCompleted={onboardingCompleted}
+              diagnosticCompleted={diagnosticCompleted}
+              assignedLevel={assignedLevel ?? 2}
+              lessonCompleted={completedLessonIds.includes("flujo-de-caja")}
+              completedDailyCards={completedDailyCardIds.length}
+              mentorMessageCount={mentorMessages.length}
+            />
+          </aside>
+        </div>
+      </div>
+    </main>
+  );
+}

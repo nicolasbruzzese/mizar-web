@@ -1,0 +1,70 @@
+import { BookOpenCheck, Building2, MapPin, Target } from "lucide-react";
+
+import { Badge } from "@/components/ui/Badge";
+import { Card } from "@/components/ui/Card";
+import type { MentorBusinessContext } from "@/services/mentor/MentorService";
+
+interface MentorContextPanelProps {
+  context: MentorBusinessContext;
+}
+
+export function MentorContextPanel({ context }: MentorContextPanelProps) {
+  const lessonCompleted = context.completedLessonIds.includes("flujo-de-caja");
+
+  return (
+    <aside className="hidden min-h-0 xl:block" aria-labelledby="mentor-context-title">
+      <Card className="p-5">
+        <Badge variant="neutral">Contexto de la demo</Badge>
+        <h2 id="mentor-context-title" className="mt-3 font-heading text-xl font-bold text-navy-950">
+          Lo que Mizar tiene en cuenta
+        </h2>
+        <p className="mt-2 text-sm leading-6 text-text-secondary">
+          Estas respuestas usan el perfil y el progreso precargados, no datos bancarios reales.
+        </p>
+
+        <dl className="mt-5 space-y-4">
+          <div className="flex gap-3">
+            <Building2 className="mt-0.5 size-5 shrink-0 text-teal-700" aria-hidden="true" />
+            <div>
+              <dt className="text-xs font-semibold uppercase tracking-[0.08em] text-text-secondary">
+                Negocio
+              </dt>
+              <dd className="mt-1 font-semibold text-navy-900">{context.businessName}</dd>
+            </div>
+          </div>
+          <div className="flex gap-3">
+            <MapPin className="mt-0.5 size-5 shrink-0 text-teal-700" aria-hidden="true" />
+            <div>
+              <dt className="text-xs font-semibold uppercase tracking-[0.08em] text-text-secondary">
+                Ubicación
+              </dt>
+              <dd className="mt-1 font-semibold text-navy-900">
+                {context.city || context.region}
+              </dd>
+            </div>
+          </div>
+          <div className="flex gap-3">
+            <Target className="mt-0.5 size-5 shrink-0 text-teal-700" aria-hidden="true" />
+            <div>
+              <dt className="text-xs font-semibold uppercase tracking-[0.08em] text-text-secondary">
+                Foco actual
+              </dt>
+              <dd className="mt-1 font-semibold text-navy-900">{context.primaryChallenge}</dd>
+            </div>
+          </div>
+          <div className="flex gap-3">
+            <BookOpenCheck className="mt-0.5 size-5 shrink-0 text-teal-700" aria-hidden="true" />
+            <div>
+              <dt className="text-xs font-semibold uppercase tracking-[0.08em] text-text-secondary">
+                Recorrido
+              </dt>
+              <dd className="mt-1 font-semibold text-navy-900">
+                {lessonCompleted ? "4 de 7 lecciones" : "3 de 7 lecciones"}
+              </dd>
+            </div>
+          </div>
+        </dl>
+      </Card>
+    </aside>
+  );
+}
