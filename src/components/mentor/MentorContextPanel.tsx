@@ -14,12 +14,13 @@ export function MentorContextPanel({ context }: MentorContextPanelProps) {
   return (
     <aside className="hidden min-h-0 xl:block" aria-labelledby="mentor-context-title">
       <Card className="p-5">
-        <Badge variant="neutral">Contexto de la demo</Badge>
+        <Badge variant="neutral">Contexto de tu negocio</Badge>
         <h2 id="mentor-context-title" className="mt-3 font-heading text-xl font-bold text-navy-950">
           Lo que Mizar tiene en cuenta
         </h2>
         <p className="mt-2 text-sm leading-6 text-text-secondary">
-          Estas respuestas usan el perfil y el progreso precargados, no datos bancarios reales.
+          Estas respuestas usan el perfil y el progreso de esta sesión, no
+          datos bancarios reales.
         </p>
 
         <dl className="mt-5 space-y-4">

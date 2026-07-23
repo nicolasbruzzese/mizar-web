@@ -28,7 +28,8 @@ export function ResetDemoCard({ className }: { className?: string }) {
           Reiniciar la experiencia
         </h2>
         <p id="reset-demo-description" className="mt-2 text-sm leading-6 text-text-secondary">
-          Volvé al perfil inicial de Lucía y borrá el progreso hecho durante esta sesión.
+          Volvé al perfil inicial de demostración y borrá el progreso hecho
+          durante esta sesión.
         </p>
         {confirming ? (
           <ResetConfirmation

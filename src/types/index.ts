@@ -1,7 +1,12 @@
+export type CommunicationTone = "cercano" | "directo" | "mentor" | "impulsor";
+
+export type ProfileSource = "demo" | "user";
+
 export interface RegistrationData {
-  name: string;
+  fullName: string;
   email: string;
-  acceptedPersonalization: boolean;
+  acceptedTerms: boolean;
+  communicationTone: CommunicationTone;
 }
 
 export type BusinessStage = "idea" | "starting" | "operating" | "growing";
@@ -37,6 +42,8 @@ export interface MentorMessage {
 export interface DemoState {
   registration: RegistrationData | null;
   businessProfile: BusinessProfile;
+  communicationTone: CommunicationTone;
+  profileSource: ProfileSource;
   onboardingCompleted: boolean;
   diagnosticCompleted: boolean;
   assignedLevel: number | null;

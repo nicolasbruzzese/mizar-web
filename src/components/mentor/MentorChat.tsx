@@ -10,15 +10,16 @@ import { SuggestedQuestions } from "@/components/mentor/SuggestedQuestions";
 import { PageContainer } from "@/components/layout/PageContainer";
 import { useDemo } from "@/context/DemoContext";
 import {
-  MENTOR_FALLBACK_RESPONSE,
+  createMentorFallbackResponse,
   mentorSuggestedQuestions,
 } from "@/data/mentorResponses";
+import { getFirstName } from "@/lib/identity";
 import { mockMentorService } from "@/services/mentor/MockMentorService";
 import type { MentorBusinessContext } from "@/services/mentor/MentorService";
 
 function locationLabel(city: string, region: string) {
   const parts = [city.trim(), region.trim()].filter(Boolean);
-  return [...new Set(parts)].join(" · ") || "Córdoba";
+  return [...new Set(parts)].join(" · ") || "Ubicación pendiente";
 }
 
 function industryLabel(industry: string) {
@@ -26,7 +27,7 @@ function industryLabel(industry: string) {
   if (industry === "commerce") return "Comercio";
   if (industry === "services") return "Servicios";
   if (industry === "production") return "Producción";
-  return industry || "Café";
+  return industry || "Rubro pendiente";
 }
 
 export function MentorChat() {
@@ -36,6 +37,9 @@ export function MentorChat() {
     completedLessonIds,
     mentorMessages,
     sendMentorMessage,
+    registration,
+    communicationTone,
+    profileSource,
   } = useDemo();
   const [draft, setDraft] = useState("");
   const [thinking, setThinking] = useState(false);
@@ -44,15 +48,29 @@ export function MentorChat() {
 
   const mentorContext = useMemo<MentorBusinessContext>(
     () => ({
-      businessName: businessProfile.businessName || "Café de Lucía",
+      firstName:
+        getFirstName(registration?.fullName, profileSource) || "Hola",
+      businessName:
+        businessProfile.businessName.trim() ||
+        (profileSource === "demo" ? "Café de Lucía" : "tu negocio"),
       industry: industryLabel(businessProfile.industry),
       city: businessProfile.city,
       region: businessProfile.region,
-      primaryChallenge: businessProfile.primaryChallenge || "Flujo de caja",
+      primaryChallenge:
+        businessProfile.primaryChallenge ||
+        (profileSource === "demo" ? "Flujo de caja" : ""),
+      communicationTone,
       assignedLevel,
       completedLessonIds,
     }),
-    [assignedLevel, businessProfile, completedLessonIds],
+    [
+      assignedLevel,
+      businessProfile,
+      communicationTone,
+      completedLessonIds,
+      profileSource,
+      registration,
+    ],
   );
 
   useEffect(() => {
@@ -87,7 +105,10 @@ export function MentorChat() {
         if (mountedRef.current) sendMentorMessage(response, "assistant");
       } catch {
         if (mountedRef.current) {
-          sendMentorMessage(MENTOR_FALLBACK_RESPONSE, "assistant");
+          sendMentorMessage(
+            createMentorFallbackResponse(mentorContext),
+            "assistant",
+          );
         }
       } finally {
         if (mountedRef.current) setThinking(false);

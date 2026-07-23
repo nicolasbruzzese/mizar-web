@@ -4,28 +4,27 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 
 import { useDemo } from "@/context/DemoContext";
+import { getDisplayName, getInitials } from "@/lib/identity";
 import { cn } from "@/lib/utils";
 
 interface UserSummaryProps {
   variant?: "sidebar" | "header";
 }
 
-function initials(name: string) {
-  const parts = name.trim().split(/\s+/).filter(Boolean);
-  if (parts.length === 0) return "LF";
-  return parts
-    .slice(0, 2)
-    .map((part) => part[0]?.toUpperCase())
-    .join("");
-}
-
 export function UserSummary({ variant = "sidebar" }: UserSummaryProps) {
   const pathname = usePathname();
-  const { registration, businessProfile } = useDemo();
-  const name = registration?.name.trim() || "Lucía Fernández";
-  const businessName = businessProfile.businessName.trim() || "Café";
+  const { registration, businessProfile, profileSource } = useDemo();
+  const name =
+    getDisplayName(registration?.fullName, profileSource) || "Tu perfil";
+  const initials = getInitials(registration?.fullName, profileSource) || "TU";
+  const businessName =
+    businessProfile.businessName.trim() ||
+    (profileSource === "demo" ? "Café" : "Tu negocio");
   const businessLabel = businessName === "Café de Lucía" ? "Café" : businessName;
-  const city = businessProfile.city.trim() || businessProfile.region.trim() || "Córdoba";
+  const city =
+    businessProfile.city.trim() ||
+    businessProfile.region.trim() ||
+    (profileSource === "demo" ? "Córdoba" : "Ubicación pendiente");
   const active = pathname === "/perfil";
   const isSidebar = variant === "sidebar";
 
@@ -54,7 +53,7 @@ export function UserSummary({ variant = "sidebar" }: UserSummaryProps) {
           active && !isSidebar && "ring-offset-background",
         )}
       >
-        {initials(name)}
+        {initials}
       </span>
 
       <span className="min-w-0">

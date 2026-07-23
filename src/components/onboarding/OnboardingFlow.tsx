@@ -491,7 +491,7 @@ export function OnboardingFlow() {
               label="Nombre del negocio"
               value={draft.businessName}
               onChange={(value) => setDraftField("businessName", value)}
-              placeholder="Por ejemplo, Café de Lucía"
+              placeholder="Escribí el nombre de tu negocio"
               autoComplete="organization"
               error={errors.businessName}
             />

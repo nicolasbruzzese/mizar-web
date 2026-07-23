@@ -22,6 +22,7 @@ import { Badge } from "@/components/ui/Badge";
 import { Button, ButtonLink } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { useDemo } from "@/context/DemoContext";
+import { getDisplayName } from "@/lib/identity";
 
 interface DemoDestination {
   label: string;
@@ -33,7 +34,7 @@ interface DemoDestination {
 const directDestinations: DemoDestination[] = [
   {
     label: "Entrar directamente a Para hoy",
-    description: "Abrí el tablero con el perfil precargado de Lucía.",
+    description: "Abrí el tablero con el perfil precargado de demostración.",
     href: "/hoy",
     icon: Sun,
   },
@@ -73,6 +74,7 @@ export function DemoControl() {
     completedLessonIds,
     completedDailyCardIds,
     mentorMessages,
+    profileSource,
     resetDemo,
   } = useDemo();
   const [resetConfirmationOpen, setResetConfirmationOpen] = useState(false);
@@ -213,7 +215,8 @@ export function DemoControl() {
                 <div>
                   <h2 className="font-heading text-lg font-bold text-navy-950">Restablecer la sesión</h2>
                   <p className="mt-1.5 text-sm leading-6 text-text-secondary">
-                    Borra respuestas y progreso en memoria, y recupera el perfil inicial de Lucía.
+                    Borra respuestas y progreso de la sesión, y recupera el
+                    perfil inicial de demostración.
                   </p>
                 </div>
                 <Button
@@ -254,7 +257,10 @@ export function DemoControl() {
 
           <aside className="min-w-0 lg:sticky lg:top-8">
             <DemoStatus
-              registrationName={registration?.name || "Lucía Fernández"}
+              registrationName={
+                getDisplayName(registration?.fullName, profileSource) ||
+                "Perfil sin nombre"
+              }
               registrationCompleted={Boolean(registration)}
               onboardingCompleted={onboardingCompleted}
               diagnosticCompleted={diagnosticCompleted}

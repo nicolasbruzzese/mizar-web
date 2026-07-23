@@ -81,6 +81,28 @@ a {
   }
 }
 
+@keyframes registration-route-exit {
+  from {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    opacity: 0;
+    transform: translate3d(-18px, -2px, 0);
+  }
+}
+
+@keyframes onboarding-route-enter {
+  from {
+    opacity: 0;
+    transform: translate3d(18px, 2px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
 @keyframes form-error-enter {
   from {
     opacity: 0;
@@ -253,6 +275,19 @@ a {
 
 .registration-enter {
   animation: registration-enter 500ms ease-out both;
+}
+
+.registration-route-exit {
+  animation: registration-route-exit 190ms ease-in both;
+  backface-visibility: hidden;
+  pointer-events: none;
+  will-change: opacity, transform;
+}
+
+.onboarding-route-enter {
+  animation: onboarding-route-enter 280ms ease-out both;
+  backface-visibility: hidden;
+  will-change: opacity, transform;
 }
 
 .form-error {

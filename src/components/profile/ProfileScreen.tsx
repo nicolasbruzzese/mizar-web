@@ -1,4 +1,5 @@
 import { BusinessProfileForm } from "@/components/profile/BusinessProfileForm";
+import { CommunicationPreferencesCard } from "@/components/profile/CommunicationPreferencesCard";
 import {
   ProfileProgressCard,
   ProfileUserCard,
@@ -23,7 +24,8 @@ export function ProfileScreen() {
 
       <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-6 xl:grid-cols-[minmax(0,1fr)_340px] xl:items-start">
         <ProfileUserCard className="xl:col-start-2 xl:row-start-1" />
-        <BusinessProfileForm className="xl:col-start-1 xl:row-span-3 xl:row-start-1" />
+        <BusinessProfileForm className="xl:col-start-1 xl:row-start-1" />
+        <CommunicationPreferencesCard className="xl:col-start-1 xl:row-start-2" />
         <ProfileProgressCard className="xl:col-start-2 xl:row-start-2" />
         <ResetDemoCard className="xl:col-start-2 xl:row-start-3" />
       </div>

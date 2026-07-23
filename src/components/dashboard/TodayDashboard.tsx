@@ -9,19 +9,16 @@ import { MizarSuggestion } from "@/components/dashboard/MizarSuggestion";
 import { TodayHeader } from "@/components/dashboard/TodayHeader";
 import { PageContainer } from "@/components/layout/PageContainer";
 import { useDemo } from "@/context/DemoContext";
+import { getFirstName } from "@/lib/identity";
 
 const WEEKLY_EXPENSES_CARD_ID = "weekly-expenses";
 const DUE_PAYMENTS_CARD_ID = "due-payments";
 const CASH_FLOW_LESSON_ID = "flujo-de-caja";
 
-function firstName(name: string | undefined) {
-  const normalized = name?.trim();
-  return normalized ? normalized.split(/\s+/)[0] : "Lucía";
-}
-
 export function TodayDashboard() {
   const {
     registration,
+    profileSource,
     completedLessonIds,
     completedDailyCardIds,
     completeDailyCard,
@@ -51,7 +48,9 @@ export function TodayDashboard() {
 
   return (
     <PageContainer className="space-y-7 sm:space-y-8">
-      <TodayHeader name={firstName(registration?.name)} />
+      <TodayHeader
+        name={getFirstName(registration?.fullName, profileSource)}
+      />
 
       <div className="grid min-w-0 gap-7 xl:grid-cols-[minmax(0,1.55fr)_minmax(300px,0.85fr)] xl:items-start">
         <div className="min-w-0 space-y-7">

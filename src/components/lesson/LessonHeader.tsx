@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowLeft, Clock3, Coffee } from "lucide-react";
+import { ArrowLeft, BriefcaseBusiness, Clock3 } from "lucide-react";
 
 import { Badge } from "@/components/ui/Badge";
 import { ProgressBar } from "@/components/ui/ProgressBar";
@@ -8,9 +8,14 @@ import type { LessonData } from "@/data/lessons";
 interface LessonHeaderProps {
   lesson: LessonData;
   completed: boolean;
+  adaptation?: string;
 }
 
-export function LessonHeader({ lesson, completed }: LessonHeaderProps) {
+export function LessonHeader({
+  lesson,
+  completed,
+  adaptation = lesson.adaptation,
+}: LessonHeaderProps) {
   const progressPosition = completed ? lesson.position + 1 : lesson.position;
   const progress = Math.round((progressPosition / lesson.totalLessons) * 100);
 
@@ -50,8 +55,8 @@ export function LessonHeader({ lesson, completed }: LessonHeaderProps) {
 
       <div className="mt-7 sm:mt-9">
         <Badge variant="teal" className="gap-1.5">
-          <Coffee className="size-3.5" aria-hidden="true" />
-          {lesson.adaptation}
+          <BriefcaseBusiness className="size-3.5" aria-hidden="true" />
+          {adaptation}
         </Badge>
         <h1 className="mt-4 text-balance font-heading text-3xl font-bold leading-[1.12] tracking-[-0.035em] text-navy-950 sm:text-4xl">
           {lesson.title}

@@ -1,5 +1,6 @@
 import {
-  MENTOR_FALLBACK_RESPONSE,
+  applyCommunicationTone,
+  createMentorFallbackResponse,
   mentorResponseRules,
 } from "@/data/mentorResponses";
 import type { MentorRequest, MentorService } from "@/services/mentor/MentorService";
@@ -16,7 +17,7 @@ function normalizeMessage(message: string) {
 export class MockMentorService implements MentorService {
   constructor(private readonly responseDelay = DEFAULT_RESPONSE_DELAY) {}
 
-  async getResponse({ message }: MentorRequest) {
+  async getResponse({ message, context }: MentorRequest) {
     const normalizedMessage = normalizeMessage(message);
     const matchedRule = mentorResponseRules.find(({ keyword }) =>
       normalizedMessage.includes(keyword),
@@ -29,7 +30,13 @@ export class MockMentorService implements MentorService {
       );
     });
 
-    return matchedRule?.response ?? MENTOR_FALLBACK_RESPONSE;
+    if (!matchedRule) return createMentorFallbackResponse(context);
+
+    return applyCommunicationTone(
+      matchedRule.getResponse(context),
+      context.firstName,
+      context.communicationTone,
+    );
   }
 }
 

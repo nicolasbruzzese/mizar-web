@@ -27,9 +27,9 @@ export const cashFlowLesson: LessonData = {
   title: "Cómo leer tu flujo de caja",
   duration: "6 min",
   module: "Finanzas y flujo de caja",
-  adaptation: "Adaptada a tu café",
+  adaptation: "Adaptada a tu negocio",
   explanation:
-    "Tu flujo de caja es la película de lo que entra y sale del café cada semana. No mires solamente lo que vendés: mirá cuándo tenés el dinero disponible.",
+    "Tu flujo de caja es la película de lo que entra y sale del negocio cada semana. No mires solamente lo que vendés: mirá cuándo tenés el dinero disponible.",
   example: {
     income: 128400,
     expenses: 96200,
@@ -37,7 +37,7 @@ export const cashFlowLesson: LessonData = {
   },
   applicationTitle: "Aplicalo ahora",
   applicationText:
-    "Anotá los ingresos y egresos de esta semana en tu café. Con eso Mizar arma tu primer flujo.",
+    "Anotá los ingresos y egresos de esta semana en tu negocio. Con eso Mizar arma tu primer flujo.",
 };
 
 const lessonsBySlug: Record<string, LessonData> = {

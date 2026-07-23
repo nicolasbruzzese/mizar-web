@@ -16,9 +16,22 @@ interface LessonContentProps {
 }
 
 export function LessonContent({ lesson }: LessonContentProps) {
-  const { completedLessonIds, completeLesson } = useDemo();
+  const {
+    businessProfile,
+    completedLessonIds,
+    completeLesson,
+    profileSource,
+  } = useDemo();
   const [justCompleted, setJustCompleted] = useState(false);
   const completed = completedLessonIds.includes(lesson.id);
+  const businessName = businessProfile.businessName.trim();
+  const businessReference = businessName
+    ? businessName
+    : profileSource === "demo"
+      ? "tu café"
+      : "tu negocio";
+  const explanation = `Tu flujo de caja es la película de lo que entra y sale de ${businessReference} cada semana. No mires solamente lo que vendés: mirá cuándo tenés el dinero disponible.`;
+  const applicationText = `Anotá los ingresos y egresos de esta semana en ${businessReference}. Con eso Mizar arma tu primer flujo.`;
 
   function handleComplete() {
     if (completed) return;
@@ -32,7 +45,11 @@ export function LessonContent({ lesson }: LessonContentProps) {
   return (
     <PageContainer width="reading" className="lesson-enter max-w-[800px]">
       <article className="space-y-9 sm:space-y-11">
-        <LessonHeader lesson={lesson} completed={completed} />
+        <LessonHeader
+          lesson={lesson}
+          completed={completed}
+          adaptation={`Adaptada a ${businessReference}`}
+        />
 
         <section aria-labelledby="lesson-explanation-title">
           <div className="flex items-start gap-3">
@@ -49,7 +66,7 @@ export function LessonContent({ lesson }: LessonContentProps) {
               Mirá el movimiento, no solo las ventas
             </h2>
           </div>
-          <p className="mt-4 text-lg leading-8 text-navy-900">{lesson.explanation}</p>
+          <p className="mt-4 text-lg leading-8 text-navy-900">{explanation}</p>
         </section>
 
         <section aria-labelledby="cash-flow-example-title">
@@ -61,7 +78,7 @@ export function LessonContent({ lesson }: LessonContentProps) {
               id="cash-flow-example-title"
               className="mt-1 font-heading text-2xl font-bold tracking-[-0.025em] text-navy-950"
             >
-              La caja del café
+              La caja de {businessReference}
             </h2>
           </div>
           <CashFlowExample {...lesson.example} />
@@ -69,7 +86,7 @@ export function LessonContent({ lesson }: LessonContentProps) {
 
         <CashFlowExercise
           title={lesson.applicationTitle}
-          description={lesson.applicationText}
+          description={applicationText}
         />
 
         <LessonCompletion

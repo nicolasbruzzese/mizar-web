@@ -21,7 +21,7 @@ export function OnboardingShell({
   controls,
 }: OnboardingShellProps) {
   return (
-    <main className="min-h-svh overflow-x-clip bg-background lg:grid lg:grid-cols-[minmax(300px,0.78fr)_minmax(0,1.45fr)] xl:grid-cols-[minmax(340px,0.85fr)_minmax(0,1.6fr)]">
+    <main className="onboarding-route-enter min-h-svh overflow-x-clip bg-background lg:grid lg:grid-cols-[minmax(300px,0.78fr)_minmax(0,1.45fr)] xl:grid-cols-[minmax(340px,0.85fr)_minmax(0,1.6fr)]">
       <aside className="relative hidden h-svh overflow-hidden bg-navy-950 p-10 text-white lg:sticky lg:top-0 lg:flex lg:flex-col xl:p-12">
         <div
           aria-hidden="true"

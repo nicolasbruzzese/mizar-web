@@ -8,6 +8,7 @@ import { ButtonLink } from "@/components/ui/Button";
 import { ProgressBar } from "@/components/ui/ProgressBar";
 import { useDemo } from "@/context/DemoContext";
 import { demoBusinessProfile } from "@/data/demoProfile";
+import { getFirstName } from "@/lib/identity";
 import { cn } from "@/lib/utils";
 
 const preparationMessages = [
@@ -16,22 +17,24 @@ const preparationMessages = [
   "Preparando tu primer plan del día…",
 ] as const;
 
-function firstName(name: string | undefined) {
-  const normalizedName = name?.trim();
-  return normalizedName ? normalizedName.split(/\s+/)[0] : "Lucía";
-}
-
 export function PreparingScreen() {
-  const { registration, businessProfile } = useDemo();
+  const { registration, businessProfile, profileSource } = useDemo();
   const [messageIndex, setMessageIndex] = useState(0);
   const [progress, setProgress] = useState(0);
   const [isReady, setIsReady] = useState(false);
 
-  const userName = firstName(registration?.name);
+  const userName =
+    getFirstName(registration?.fullName, profileSource) || "vos";
   const businessName =
-    businessProfile.businessName.trim() || demoBusinessProfile.businessName;
+    businessProfile.businessName.trim() ||
+    (profileSource === "demo"
+      ? demoBusinessProfile.businessName
+      : "tu negocio");
   const primaryChallenge =
-    businessProfile.primaryChallenge || demoBusinessProfile.primaryChallenge;
+    businessProfile.primaryChallenge ||
+    (profileSource === "demo"
+      ? demoBusinessProfile.primaryChallenge
+      : "tu principal desafío");
 
   useEffect(() => {
     const reducedMotion = window.matchMedia(

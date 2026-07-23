@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState, type FormEvent } from "react";
+import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { Check, RotateCcw, Save } from "lucide-react";
 
 import { Button } from "@/components/ui/Button";
@@ -63,12 +63,31 @@ export function BusinessProfileForm({ className }: { className?: string }) {
   );
   const [errors, setErrors] = useState<ProfileErrors>({});
   const [saved, setSaved] = useState(false);
+  const previousProfileDraft = useRef(JSON.stringify(draft));
 
   const persistedDraft = useMemo(
     () => draftFromProfile(businessProfile),
     [businessProfile],
   );
   const hasChanges = JSON.stringify(draft) !== JSON.stringify(persistedDraft);
+
+  useEffect(() => {
+    const previousDraft = previousProfileDraft.current;
+    const nextDraft = draftFromProfile(businessProfile);
+    previousProfileDraft.current = JSON.stringify(nextDraft);
+    let cancelled = false;
+
+    queueMicrotask(() => {
+      if (cancelled) return;
+      setDraft((current) =>
+        JSON.stringify(current) === previousDraft ? nextDraft : current,
+      );
+    });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [businessProfile]);
 
   function updateField<K extends keyof ProfileDraft>(
     field: K,

@@ -7,11 +7,13 @@ import { ButtonLink } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { ProgressBar } from "@/components/ui/ProgressBar";
 import { useDemo } from "@/context/DemoContext";
+import { getDisplayName } from "@/lib/identity";
 import { cn } from "@/lib/utils";
 
 export function ProfileUserCard({ className }: { className?: string }) {
-  const { registration } = useDemo();
-  const name = registration?.name.trim() || "Lucía Fernández";
+  const { registration, profileSource } = useDemo();
+  const name =
+    getDisplayName(registration?.fullName, profileSource) || "Tu perfil";
   const email = registration?.email || "Sin correo registrado";
 
   return (
@@ -50,7 +52,7 @@ export function ProfileUserCard({ className }: { className?: string }) {
           </div>
         </dl>
 
-        {!registration ? (
+        {profileSource === "demo" ? (
           <Badge variant="neutral" className="mt-5">
             Perfil precargado para la demo
           </Badge>

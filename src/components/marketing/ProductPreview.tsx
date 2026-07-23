@@ -34,11 +34,11 @@ export function ProductPreview() {
       <div className="w-full min-w-0 overflow-hidden rounded-[26px] border border-navy-900/10 bg-background shadow-[0_26px_70px_rgba(6,21,46,0.16)]">
         <div className="flex items-center justify-between border-b border-border bg-surface px-4 py-3 sm:px-6 sm:py-4">
           <div>
-            <p className="text-xs text-text-secondary">Buen día, Lucía 👋</p>
+            <p className="text-xs text-text-secondary">Buen día 👋</p>
             <p className="font-heading text-lg font-semibold text-navy-950">Tu rumbo de hoy</p>
           </div>
           <div className="flex size-9 items-center justify-center rounded-full border border-teal-500 bg-teal-50 text-sm font-bold text-navy-900 sm:size-10">
-            LF
+            <Sparkles aria-hidden="true" size={16} />
           </div>
         </div>
 

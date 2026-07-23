@@ -4,14 +4,26 @@ import {
   createContext,
   useCallback,
   useContext,
+  useEffect,
   useMemo,
+  useRef,
   useState,
   type ReactNode,
 } from "react";
 
-import { createInitialDemoState } from "@/data/demoProfile";
+import {
+  createInitialDemoState,
+  createInitialRenderState,
+  createInitialUserState,
+} from "@/data/demoProfile";
+import {
+  DEMO_SESSION_STORAGE_KEY,
+  deserializeDemoState,
+  serializeDemoState,
+} from "@/lib/demoStorage";
 import type {
   BusinessProfile,
+  CommunicationTone,
   DemoState,
   MentorMessageRole,
   RegistrationData,
@@ -20,6 +32,7 @@ import type {
 interface DemoContextValue extends DemoState {
   saveRegistration: (registration: RegistrationData) => void;
   updateBusinessProfile: (profile: Partial<BusinessProfile>) => void;
+  updateCommunicationTone: (tone: CommunicationTone) => void;
   completeOnboarding: () => void;
   completeDiagnostic: (level: number) => void;
   completeLesson: (lessonId: string) => void;
@@ -35,10 +48,62 @@ function appendUnique(items: string[], item: string) {
 }
 
 export function DemoProvider({ children }: { children: ReactNode }) {
-  const [state, setState] = useState<DemoState>(createInitialDemoState);
+  const [state, setState] = useState<DemoState>(createInitialRenderState);
+  const [storageHydrated, setStorageHydrated] = useState(false);
+  const skipNextPersistence = useRef(false);
+
+  useEffect(() => {
+    let nextState = createInitialDemoState();
+    try {
+      const storedState = window.sessionStorage.getItem(
+        DEMO_SESSION_STORAGE_KEY,
+      );
+      if (storedState) {
+        const restoredState = deserializeDemoState(storedState);
+        if (restoredState) nextState = restoredState;
+      }
+    } catch {
+      // La demo sigue funcionando en memoria si sessionStorage no está disponible.
+    }
+
+    const hydrationTimer = window.setTimeout(() => {
+      setState(nextState);
+      setStorageHydrated(true);
+    }, 0);
+
+    return () => window.clearTimeout(hydrationTimer);
+  }, []);
+
+  useEffect(() => {
+    if (!storageHydrated) return;
+    if (skipNextPersistence.current) {
+      skipNextPersistence.current = false;
+      return;
+    }
+
+    try {
+      window.sessionStorage.setItem(
+        DEMO_SESSION_STORAGE_KEY,
+        serializeDemoState(state),
+      );
+    } catch {
+      // La persistencia es una mejora de la demo, no un requisito para navegar.
+    }
+  }, [state, storageHydrated]);
 
   const saveRegistration = useCallback((registration: RegistrationData) => {
-    setState((current) => ({ ...current, registration }));
+    setState((current) => {
+      if (current.profileSource === "demo") {
+        return createInitialUserState(registration);
+      }
+
+      return {
+        ...current,
+        registration,
+        communicationTone: registration.communicationTone,
+        profileSource: "user",
+      };
+    });
   }, []);
 
   const updateBusinessProfile = useCallback((profile: Partial<BusinessProfile>) => {
@@ -47,6 +112,19 @@ export function DemoProvider({ children }: { children: ReactNode }) {
       businessProfile: { ...current.businessProfile, ...profile },
     }));
   }, []);
+
+  const updateCommunicationTone = useCallback(
+    (communicationTone: CommunicationTone) => {
+      setState((current) => ({
+        ...current,
+        communicationTone,
+        registration: current.registration
+          ? { ...current.registration, communicationTone }
+          : current.registration,
+      }));
+    },
+    [],
+  );
 
   const completeOnboarding = useCallback(() => {
     setState((current) => ({ ...current, onboardingCompleted: true }));
@@ -93,6 +171,12 @@ export function DemoProvider({ children }: { children: ReactNode }) {
   );
 
   const resetDemo = useCallback(() => {
+    skipNextPersistence.current = true;
+    try {
+      window.sessionStorage.removeItem(DEMO_SESSION_STORAGE_KEY);
+    } catch {
+      // El estado en memoria igualmente puede reiniciarse.
+    }
     setState(createInitialDemoState());
   }, []);
 
@@ -101,6 +185,7 @@ export function DemoProvider({ children }: { children: ReactNode }) {
       ...state,
       saveRegistration,
       updateBusinessProfile,
+      updateCommunicationTone,
       completeOnboarding,
       completeDiagnostic,
       completeLesson,
@@ -112,6 +197,7 @@ export function DemoProvider({ children }: { children: ReactNode }) {
       state,
       saveRegistration,
       updateBusinessProfile,
+      updateCommunicationTone,
       completeOnboarding,
       completeDiagnostic,
       completeLesson,

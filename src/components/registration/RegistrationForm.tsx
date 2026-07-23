@@ -3,86 +3,147 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useRef, useState, type FormEvent } from "react";
-import { ArrowLeft, ArrowRight, Info } from "lucide-react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
+import { ArrowLeft, ArrowRight } from "lucide-react";
 
+import { CommunicationToneSelector } from "@/components/communication/CommunicationToneSelector";
+import { QuestionTransition } from "@/components/onboarding/QuestionTransition";
+import {
+  RegistrationDataFields,
+  type RegistrationDataDraft,
+} from "@/components/registration/RegistrationDataFields";
 import { Button } from "@/components/ui/Button";
 import { Card, CardContent } from "@/components/ui/Card";
 import { ProgressBar } from "@/components/ui/ProgressBar";
 import { useDemo } from "@/context/DemoContext";
+import { DEFAULT_COMMUNICATION_TONE } from "@/data/communicationTones";
 import { cn } from "@/lib/utils";
+import type {
+  CommunicationTone,
+  RegistrationData,
+} from "@/types";
+import type {
+  TransitionDirection,
+  TransitionPhase,
+} from "@/components/onboarding/QuestionTransition";
 
-interface FormErrors {
-  name?: string;
-  email?: string;
-  acceptedPersonalization?: string;
-}
-
-const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+type RegistrationStep = 1 | 2;
 
 export function RegistrationForm() {
   const router = useRouter();
   const { registration, saveRegistration } = useDemo();
-  const [name, setName] = useState(registration?.name ?? "");
-  const [email, setEmail] = useState(registration?.email ?? "");
-  const [acceptedPersonalization, setAcceptedPersonalization] = useState(
-    registration?.acceptedPersonalization ?? false,
-  );
-  const [errors, setErrors] = useState<FormErrors>({});
+  const [step, setStep] = useState<RegistrationStep>(1);
+  const [data, setData] = useState<RegistrationDataDraft>({
+    fullName: registration?.fullName ?? "",
+    email: registration?.email ?? "",
+    acceptedTerms: registration?.acceptedTerms ?? false,
+  });
+  const [communicationTone, setCommunicationTone] =
+    useState<CommunicationTone>(
+      registration?.communicationTone ?? DEFAULT_COMMUNICATION_TONE,
+    );
+  const [direction, setDirection] =
+    useState<TransitionDirection>("forward");
+  const [phase, setPhase] = useState<TransitionPhase>("idle");
   const [isLeaving, setIsLeaving] = useState(false);
+  const transitionTimers = useRef<number[]>([]);
+  const draftChanged = useRef(false);
 
-  const nameRef = useRef<HTMLInputElement>(null);
-  const emailRef = useRef<HTMLInputElement>(null);
-  const acceptanceRef = useRef<HTMLInputElement>(null);
+  useEffect(() => {
+    const timers = transitionTimers.current;
+    router.prefetch("/onboarding");
 
-  function validate() {
-    const nextErrors: FormErrors = {};
-    if (name.trim().length < 2) {
-      nextErrors.name = "Ingresá tu nombre para que podamos acompañarte.";
-    }
-    if (!emailPattern.test(email.trim())) {
-      nextErrors.email = "Ingresá un correo válido, por ejemplo nombre@correo.com.";
-    }
-    if (!acceptedPersonalization) {
-      nextErrors.acceptedPersonalization = "Necesitamos tu aceptación para personalizar la experiencia.";
-    }
-    return nextErrors;
-  }
+    return () => {
+      timers.forEach((timer) => window.clearTimeout(timer));
+    };
+  }, [router]);
 
-  function focusFirstInvalid(nextErrors: FormErrors) {
-    const target = nextErrors.name
-      ? nameRef.current
-      : nextErrors.email
-        ? emailRef.current
-        : acceptanceRef.current;
-    requestAnimationFrame(() => target?.focus());
-  }
+  useEffect(() => {
+    if (!registration || draftChanged.current) return;
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    const nextErrors = validate();
-    setErrors(nextErrors);
+    const syncTimer = window.setTimeout(() => {
+      if (draftChanged.current) return;
+      setData({
+        fullName: registration.fullName,
+        email: registration.email,
+        acceptedTerms: registration.acceptedTerms,
+      });
+      setCommunicationTone(registration.communicationTone);
+    }, 0);
 
-    if (Object.keys(nextErrors).length > 0) {
-      focusFirstInvalid(nextErrors);
-      return;
-    }
+    return () => window.clearTimeout(syncTimer);
+  }, [registration]);
 
-    saveRegistration({
-      name: name.trim(),
-      email: email.trim().toLowerCase(),
-      acceptedPersonalization,
+  function focusStepTitle() {
+    window.requestAnimationFrame(() => {
+      document.getElementById("registration-step-title")?.focus({
+        preventScroll: true,
+      });
     });
+  }
+
+  function goToStep(nextStep: RegistrationStep) {
+    if (phase !== "idle") return;
+
+    const nextDirection: TransitionDirection =
+      nextStep > step ? "forward" : "backward";
+    const reducedMotion = window.matchMedia(
+      "(prefers-reduced-motion: reduce)",
+    ).matches;
+    const duration = reducedMotion ? 0 : 180;
+
+    setDirection(nextDirection);
+    setPhase("exiting");
+    const changeTimer = window.setTimeout(() => {
+      setStep(nextStep);
+      setPhase("entering");
+      focusStepTitle();
+
+      const settleTimer = window.setTimeout(
+        () => setPhase("idle"),
+        reducedMotion ? 0 : 230,
+      );
+      transitionTimers.current.push(settleTimer);
+    }, duration);
+    transitionTimers.current.push(changeTimer);
+  }
+
+  function handleComplete(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (phase !== "idle" || isLeaving) return;
+
+    const nextRegistration: RegistrationData = {
+      fullName: data.fullName.trim().replace(/\s+/g, " "),
+      email: data.email.trim().toLocaleLowerCase("es"),
+      acceptedTerms: data.acceptedTerms,
+      communicationTone,
+    };
+
+    saveRegistration(nextRegistration);
     setIsLeaving(true);
 
-    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    window.setTimeout(() => router.push("/onboarding"), reducedMotion ? 0 : 180);
+    const reducedMotion = window.matchMedia(
+      "(prefers-reduced-motion: reduce)",
+    ).matches;
+    const navigationTimer = window.setTimeout(
+      () => router.push("/onboarding"),
+      reducedMotion ? 0 : 190,
+    );
+    transitionTimers.current.push(navigationTimer);
   }
 
+  const progress = step === 1 ? 50 : 100;
+
   return (
-    <main className="relative flex min-h-svh flex-col overflow-hidden bg-background">
-      <div className="pointer-events-none absolute -left-24 top-32 size-64 rounded-full bg-teal-100/70 blur-3xl" aria-hidden="true" />
-      <div className="pointer-events-none absolute -right-32 bottom-16 size-72 rounded-full bg-navy-800/[0.04] blur-3xl" aria-hidden="true" />
+    <main className="relative flex min-h-svh flex-col overflow-x-hidden bg-background">
+      <div
+        className="pointer-events-none absolute -left-24 top-32 size-64 rounded-full bg-teal-100/70 blur-3xl"
+        aria-hidden="true"
+      />
+      <div
+        className="pointer-events-none absolute -right-32 bottom-16 size-72 rounded-full bg-navy-800/[0.04] blur-3xl"
+        aria-hidden="true"
+      />
 
       <header className="relative z-10 flex items-center justify-between px-5 py-4 sm:px-8 sm:py-5">
         <Link
@@ -112,163 +173,111 @@ export function RegistrationForm() {
       <div className="relative z-10 flex flex-1 items-center px-5 py-6 sm:px-8 sm:py-10">
         <div
           className={cn(
-            "container-form registration-enter transition-[opacity,transform] duration-200 ease-in",
-            isLeaving && "translate-y-2 scale-[0.99] opacity-0 motion-reduce:transform-none",
+            "container-form registration-enter",
+            isLeaving && "registration-route-exit",
           )}
         >
           <div className="mb-5 flex items-center justify-between gap-4 px-1">
-            <p className="text-sm font-semibold text-teal-700">Paso 1 de 2: Tus datos</p>
-            <span className="text-xs font-medium text-text-secondary">50%</span>
+            <p className="text-sm font-semibold text-teal-700">
+              Paso {step} de 2:{" "}
+              {step === 1 ? "Tus datos" : "Cómo te acompaña Mizar"}
+            </p>
+            <span className="text-xs font-medium tabular-nums text-text-secondary">
+              {progress}%
+            </span>
           </div>
-          <ProgressBar value={50} className="mb-6 px-1" ariaLabel="Progreso del registro" />
+          <ProgressBar
+            value={progress}
+            className="mb-6 px-1"
+            ariaLabel="Progreso del registro"
+          />
 
-          <Card className="shadow-[0_20px_55px_rgba(6,21,46,0.09)]">
+          <Card className="overflow-hidden shadow-[0_20px_55px_rgba(6,21,46,0.09)]">
             <CardContent className="p-5 pt-5 sm:p-8 sm:pt-8 lg:p-10 lg:pt-10">
-              <div>
-                <p className="mb-2 text-xs font-bold uppercase tracking-[0.16em] text-teal-700">
-                  Empecemos por vos
-                </p>
-                <h1 className="text-balance font-heading text-3xl font-semibold tracking-tight text-navy-950 sm:text-4xl">
-                  Primero, conozcámonos.
-                </h1>
-                <p className="mt-3 text-base leading-7 text-text-secondary sm:text-lg">
-                  Dejanos tus datos para empezar a personalizar la experiencia de Mizar.
-                </p>
-              </div>
-
-              <form className="mt-7 space-y-4 sm:mt-8" onSubmit={handleSubmit} noValidate>
-                <div>
-                  <label htmlFor="name" className="mb-2 block text-sm font-semibold text-navy-900">
-                    Nombre
-                  </label>
-                  <input
-                    ref={nameRef}
-                    id="name"
-                    name="name"
-                    type="text"
-                    autoComplete="name"
-                    value={name}
-                    onChange={(event) => {
-                      setName(event.target.value);
-                      if (errors.name) setErrors((current) => ({ ...current, name: undefined }));
-                    }}
-                    aria-invalid={Boolean(errors.name)}
-                    aria-describedby={errors.name ? "name-error" : undefined}
-                    className={cn(
-                      "h-13 w-full rounded-xl border bg-surface px-4 text-base text-navy-950 outline-none transition-[border-color,box-shadow] duration-200 placeholder:text-text-secondary/70 focus:border-teal-600 focus:ring-3 focus:ring-teal-600/15",
-                      errors.name && "border-danger focus:border-danger focus:ring-danger/15",
-                    )}
-                    placeholder="¿Cómo te llamás?"
-                  />
-                  <div
-                    className={cn(
-                      "grid transition-[grid-template-rows] duration-200 ease-out",
-                      errors.name ? "grid-rows-[1fr] pt-1" : "grid-rows-[0fr]",
-                    )}
-                  >
-                    {errors.name && (
-                      <p id="name-error" role="alert" className="form-error overflow-hidden text-sm font-medium text-danger-dark">
-                        {errors.name}
-                      </p>
-                    )}
-                  </div>
-                </div>
-
-                <div>
-                  <label htmlFor="email" className="mb-2 block text-sm font-semibold text-navy-900">
-                    Correo electrónico
-                  </label>
-                  <input
-                    ref={emailRef}
-                    id="email"
-                    name="email"
-                    type="email"
-                    inputMode="email"
-                    autoComplete="email"
-                    value={email}
-                    onChange={(event) => {
-                      setEmail(event.target.value);
-                      if (errors.email) setErrors((current) => ({ ...current, email: undefined }));
-                    }}
-                    aria-invalid={Boolean(errors.email)}
-                    aria-describedby={errors.email ? "email-error" : undefined}
-                    className={cn(
-                      "h-13 w-full rounded-xl border bg-surface px-4 text-base text-navy-950 outline-none transition-[border-color,box-shadow] duration-200 placeholder:text-text-secondary/70 focus:border-teal-600 focus:ring-3 focus:ring-teal-600/15",
-                      errors.email && "border-danger focus:border-danger focus:ring-danger/15",
-                    )}
-                    placeholder="nombre@correo.com"
-                  />
-                  <div
-                    className={cn(
-                      "grid transition-[grid-template-rows] duration-200 ease-out",
-                      errors.email ? "grid-rows-[1fr] pt-1" : "grid-rows-[0fr]",
-                    )}
-                  >
-                    {errors.email && (
-                      <p id="email-error" role="alert" className="form-error overflow-hidden text-sm font-medium text-danger-dark">
-                        {errors.email}
-                      </p>
-                    )}
-                  </div>
-                </div>
-
-                <div>
-                  <label
-                    className={cn(
-                      "flex cursor-pointer items-start gap-3 rounded-xl border bg-background p-4 transition-[border-color,background-color,box-shadow] duration-200 hover:border-teal-600/45 focus-within:border-teal-600 focus-within:ring-3 focus-within:ring-teal-600/15",
-                      errors.acceptedPersonalization && "border-danger",
-                    )}
-                  >
-                    <input
-                      ref={acceptanceRef}
-                      type="checkbox"
-                      name="acceptedPersonalization"
-                      checked={acceptedPersonalization}
-                      onChange={(event) => {
-                        setAcceptedPersonalization(event.target.checked);
-                        if (errors.acceptedPersonalization) {
-                          setErrors((current) => ({ ...current, acceptedPersonalization: undefined }));
-                        }
+              <QuestionTransition
+                direction={direction}
+                phase={phase}
+              >
+                {step === 1 ? (
+                  <div>
+                    <p className="mb-2 text-xs font-bold uppercase tracking-[0.16em] text-teal-700">
+                      Empecemos por vos
+                    </p>
+                    <h1
+                      id="registration-step-title"
+                      tabIndex={-1}
+                      className="text-balance font-heading text-3xl font-semibold tracking-tight text-navy-950 outline-none sm:text-4xl"
+                    >
+                      Primero, conozcámonos.
+                    </h1>
+                    <p className="mt-3 text-base leading-7 text-text-secondary sm:text-lg">
+                      Dejanos tus datos para empezar a personalizar la
+                      experiencia de Mizar.
+                    </p>
+                    <RegistrationDataFields
+                      value={data}
+                      onChange={(nextData) => {
+                        draftChanged.current = true;
+                        setData(nextData);
                       }}
-                      aria-invalid={Boolean(errors.acceptedPersonalization)}
-                      aria-describedby={
-                        errors.acceptedPersonalization ? "acceptance-help acceptance-error" : "acceptance-help"
-                      }
-                      className="mt-0.5 size-5 shrink-0 accent-teal-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-600 focus-visible:ring-offset-2"
+                      onContinue={() => goToStep(2)}
+                      disabled={phase !== "idle"}
                     />
-                    <span id="acceptance-help" className="text-sm leading-6 text-navy-900">
-                      Acepto el uso de mis datos para personalizar la experiencia de Mizar.
-                    </span>
-                  </label>
-                  <div
-                    className={cn(
-                      "grid transition-[grid-template-rows] duration-200 ease-out",
-                      errors.acceptedPersonalization ? "grid-rows-[1fr] pt-1" : "grid-rows-[0fr]",
-                    )}
-                  >
-                    {errors.acceptedPersonalization && (
-                      <p id="acceptance-error" role="alert" className="form-error overflow-hidden text-sm font-medium text-danger-dark">
-                        {errors.acceptedPersonalization}
-                      </p>
-                    )}
                   </div>
-                </div>
+                ) : (
+                  <form onSubmit={handleComplete}>
+                    <p className="mb-2 text-xs font-bold uppercase tracking-[0.16em] text-teal-700">
+                      A tu manera
+                    </p>
+                    <h1
+                      id="registration-step-title"
+                      tabIndex={-1}
+                      className="text-balance font-heading text-3xl font-semibold tracking-tight text-navy-950 outline-none sm:text-4xl"
+                    >
+                      ¿Cómo querés que Mizar te acompañe?
+                    </h1>
+                    <p className="mt-3 text-base leading-7 text-text-secondary sm:text-lg">
+                      Elegí el estilo de respuesta que te resulte más útil. Vas
+                      a poder cambiarlo después.
+                    </p>
 
-                <Button
-                  type="submit"
-                  size="lg"
-                  className="w-full"
-                  disabled={isLeaving}
-                  trailingIcon={<ArrowRight aria-hidden="true" size={18} />}
-                >
-                  {isLeaving ? "Continuando…" : "Continuar"}
-                </Button>
+                    <CommunicationToneSelector
+                      value={communicationTone}
+                      onChange={(tone) => {
+                        draftChanged.current = true;
+                        setCommunicationTone(tone);
+                      }}
+                      disabled={isLeaving}
+                      className="mt-7"
+                    />
 
-                <div className="flex items-start gap-2 rounded-xl bg-teal-50 px-3.5 py-3 text-sm leading-5 text-teal-800">
-                  <Info aria-hidden="true" className="mt-0.5 shrink-0" size={16} />
-                  <p>Este registro es simulado. No crearemos una contraseña ni enviaremos tus datos.</p>
-                </div>
-              </form>
+                    <div className="mt-6 flex flex-col-reverse gap-3 sm:flex-row sm:items-center sm:justify-between">
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="lg"
+                        onClick={() => goToStep(1)}
+                        disabled={phase !== "idle" || isLeaving}
+                        leadingIcon={<ArrowLeft aria-hidden="true" size={18} />}
+                        className="w-full sm:w-auto"
+                      >
+                        Volver
+                      </Button>
+                      <Button
+                        type="submit"
+                        size="lg"
+                        disabled={phase !== "idle" || isLeaving}
+                        trailingIcon={
+                          <ArrowRight aria-hidden="true" size={18} />
+                        }
+                        className="w-full sm:w-auto"
+                      >
+                        {isLeaving ? "Continuando…" : "Continuar"}
+                      </Button>
+                    </div>
+                  </form>
+                )}
+              </QuestionTransition>
             </CardContent>
           </Card>
         </div>
