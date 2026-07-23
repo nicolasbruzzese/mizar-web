@@ -17,6 +17,10 @@ import {
   createInitialUserState,
 } from "@/data/demoProfile";
 import {
+  ARGENTINA_COUNTRY,
+  isArgentinaProvince,
+} from "@/data/onboarding";
+import {
   DEMO_SESSION_STORAGE_KEY,
   deserializeDemoState,
   serializeDemoState,
@@ -28,6 +32,7 @@ import type {
   MentorMessageRole,
   RegistrationData,
 } from "@/types";
+import type { MentorDiagnostics } from "@/types/mentor";
 
 interface DemoContextValue extends DemoState {
   saveRegistration: (registration: RegistrationData) => void;
@@ -38,6 +43,9 @@ interface DemoContextValue extends DemoState {
   completeLesson: (lessonId: string) => void;
   completeDailyCard: (cardId: string) => void;
   sendMentorMessage: (content: string, role?: MentorMessageRole) => void;
+  updateMentorDiagnostics: (
+    diagnostics: Partial<MentorDiagnostics>,
+  ) => void;
   resetDemo: () => void;
 }
 
@@ -109,7 +117,14 @@ export function DemoProvider({ children }: { children: ReactNode }) {
   const updateBusinessProfile = useCallback((profile: Partial<BusinessProfile>) => {
     setState((current) => ({
       ...current,
-      businessProfile: { ...current.businessProfile, ...profile },
+      businessProfile: {
+        ...current.businessProfile,
+        ...profile,
+        country: ARGENTINA_COUNTRY,
+        ...(profile.region !== undefined
+          ? { region: isArgentinaProvince(profile.region) ? profile.region : "" }
+          : {}),
+      },
     }));
   }, []);
 
@@ -164,7 +179,20 @@ export function DemoProvider({ children }: { children: ReactNode }) {
             content: trimmedContent,
             createdAt: new Date().toISOString(),
           },
-        ],
+        ].slice(-12),
+      }));
+    },
+    [],
+  );
+
+  const updateMentorDiagnostics = useCallback(
+    (diagnostics: Partial<MentorDiagnostics>) => {
+      setState((current) => ({
+        ...current,
+        mentorDiagnostics: {
+          ...current.mentorDiagnostics,
+          ...diagnostics,
+        },
       }));
     },
     [],
@@ -191,6 +219,7 @@ export function DemoProvider({ children }: { children: ReactNode }) {
       completeLesson,
       completeDailyCard,
       sendMentorMessage,
+      updateMentorDiagnostics,
       resetDemo,
     }),
     [
@@ -203,6 +232,7 @@ export function DemoProvider({ children }: { children: ReactNode }) {
       completeLesson,
       completeDailyCard,
       sendMentorMessage,
+      updateMentorDiagnostics,
       resetDemo,
     ],
   );

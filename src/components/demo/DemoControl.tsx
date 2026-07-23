@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState, type ComponentType } from "react";
+import { useEffect, useRef, useState, type ComponentType } from "react";
 import {
   ArrowLeft,
   BookOpen,
@@ -17,12 +17,14 @@ import {
 } from "lucide-react";
 
 import { DemoStatus } from "@/components/demo/DemoStatus";
+import { MentorDiagnosticsCard } from "@/components/demo/MentorDiagnosticsCard";
 import { ResetConfirmation } from "@/components/demo/ResetConfirmation";
 import { Badge } from "@/components/ui/Badge";
 import { Button, ButtonLink } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { useDemo } from "@/context/DemoContext";
 import { getDisplayName } from "@/lib/identity";
+import { apiMentorService } from "@/services/mentor/ApiMentorService";
 
 interface DemoDestination {
   label: string;
@@ -58,7 +60,7 @@ const directDestinations: DemoDestination[] = [
   },
   {
     label: "Abrir Mentor",
-    description: "Probá el chat contextual con respuestas simuladas.",
+    description: "Probá el chat contextual con IA y fallback automático.",
     href: "/mentor",
     icon: MessageCircle,
   },
@@ -74,18 +76,45 @@ export function DemoControl() {
     completedLessonIds,
     completedDailyCardIds,
     mentorMessages,
+    mentorDiagnostics,
     profileSource,
+    updateMentorDiagnostics,
     resetDemo,
   } = useDemo();
   const [resetConfirmationOpen, setResetConfirmationOpen] = useState(false);
   const [resetConfirmed, setResetConfirmed] = useState(false);
+  const acceptHealthResultRef = useRef(true);
+
+  useEffect(() => {
+    acceptHealthResultRef.current = true;
+
+    void apiMentorService
+      .getHealth()
+      .then((health) => {
+        if (!acceptHealthResultRef.current) return;
+        updateMentorDiagnostics({
+          enabled: health.enabled,
+          configured: health.configured,
+          model: health.model,
+        });
+      })
+      .catch(() => {
+        // El control sigue disponible aunque el health check no responda.
+      });
+
+    return () => {
+      acceptHealthResultRef.current = false;
+    };
+  }, [updateMentorDiagnostics]);
 
   function startFullJourney() {
+    acceptHealthResultRef.current = false;
     resetDemo();
     router.push("/registro");
   }
 
   function handleReset() {
+    acceptHealthResultRef.current = false;
     resetDemo();
     setResetConfirmationOpen(false);
     setResetConfirmed(true);
@@ -255,7 +284,7 @@ export function DemoControl() {
             </Card>
           </div>
 
-          <aside className="min-w-0 lg:sticky lg:top-8">
+          <aside className="min-w-0 space-y-6 lg:sticky lg:top-8">
             <DemoStatus
               registrationName={
                 getDisplayName(registration?.fullName, profileSource) ||
@@ -269,6 +298,7 @@ export function DemoControl() {
               completedDailyCards={completedDailyCardIds.length}
               mentorMessageCount={mentorMessages.length}
             />
+            <MentorDiagnosticsCard diagnostics={mentorDiagnostics} />
           </aside>
         </div>
       </div>

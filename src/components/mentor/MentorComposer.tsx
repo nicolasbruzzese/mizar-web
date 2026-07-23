@@ -6,6 +6,9 @@ import { Button } from "@/components/ui/Button";
 interface MentorComposerProps {
   value: string;
   thinking: boolean;
+  coolingDown: boolean;
+  validationError: string;
+  maxLength: number;
   onChange: (value: string) => void;
   onSubmit: () => void;
 }
@@ -13,10 +16,26 @@ interface MentorComposerProps {
 export function MentorComposer({
   value,
   thinking,
+  coolingDown,
+  validationError,
+  maxLength,
   onChange,
   onSubmit,
 }: MentorComposerProps) {
-  const canSend = Boolean(value.trim()) && !thinking;
+  const canSend =
+    Boolean(value.trim()) &&
+    value.length <= maxLength &&
+    !thinking &&
+    !coolingDown;
+  const showCounter = value.length >= Math.floor(maxLength * 0.8);
+  const describedBy = [
+    "mentor-disclaimer",
+    "mentor-keyboard-hint",
+    showCounter ? "mentor-character-count" : "",
+    validationError ? "mentor-validation-error" : "",
+  ]
+    .filter(Boolean)
+    .join(" ");
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -56,7 +75,9 @@ export function MentorComposer({
             onChange={(event) => onChange(event.target.value)}
             onKeyDown={handleKeyDown}
             placeholder="Preguntale algo a Mizar…"
-            aria-describedby="mentor-disclaimer mentor-keyboard-hint"
+            maxLength={maxLength}
+            aria-describedby={describedBy}
+            aria-invalid={Boolean(validationError)}
             className="max-h-28 min-h-12 min-w-0 flex-1 resize-none rounded-2xl border border-border bg-background px-4 py-3 text-base leading-6 text-navy-950 outline-none transition-[border-color,box-shadow] duration-200 placeholder:text-text-secondary/65 focus:border-teal-600 focus:ring-3 focus:ring-teal-600/15"
           />
           <Button
@@ -69,6 +90,25 @@ export function MentorComposer({
             Enviar
           </Button>
         </form>
+        <div className="mt-1.5 flex min-h-5 items-start justify-between gap-3 text-xs">
+          <p
+            id="mentor-validation-error"
+            role="status"
+            aria-live="polite"
+            aria-atomic="true"
+            className="font-medium text-danger"
+          >
+            {validationError}
+          </p>
+          {showCounter ? (
+            <p
+              id="mentor-character-count"
+              className="ml-auto shrink-0 text-text-secondary"
+            >
+              {value.length}/{maxLength}
+            </p>
+          ) : null}
+        </div>
         <p id="mentor-keyboard-hint" className="sr-only">
           Enter para enviar. Shift más Enter para agregar una nueva línea.
         </p>

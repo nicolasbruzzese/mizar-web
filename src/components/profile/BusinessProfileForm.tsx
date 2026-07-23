@@ -7,11 +7,12 @@ import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { useDemo } from "@/context/DemoContext";
 import {
+  ARGENTINA_COUNTRY,
+  argentinaProvinces,
   challengeOptions,
   employeeCountFromRange,
   formalizationOptions,
   industryOptions,
-  latinAmericanCountries,
   stageOptions,
   teamSizeOptions,
 } from "@/data/onboarding";
@@ -45,7 +46,7 @@ function draftFromProfile(profile: BusinessProfile): ProfileDraft {
     otherIndustry: profile.otherIndustry,
     stage: profile.stage,
     employeeRange: profile.employeeRange,
-    country: profile.country,
+    country: ARGENTINA_COUNTRY,
     region: profile.region,
     formalizationStatus: profile.formalizationStatus,
     primaryChallenge: profile.primaryChallenge,
@@ -112,9 +113,8 @@ export function BusinessProfileForm({ className }: { className?: string }) {
     if (!draft.employeeRange) {
       nextErrors.employeeRange = "Elegí el tamaño del equipo.";
     }
-    if (!draft.country) nextErrors.country = "Elegí un país.";
-    if (draft.region.trim().length < 2) {
-      nextErrors.region = "Ingresá la provincia, región o departamento.";
+    if (!draft.region) {
+      nextErrors.region = "Elegí una provincia.";
     }
     if (!draft.formalizationStatus) {
       nextErrors.formalizationStatus = "Elegí el estado de formalización.";
@@ -153,8 +153,8 @@ export function BusinessProfileForm({ className }: { className?: string }) {
       stage: draft.stage as BusinessStage,
       employeeRange: draft.employeeRange,
       employeeCount: employeeCountFromRange(draft.employeeRange),
-      country: draft.country,
-      region: draft.region.trim(),
+      country: ARGENTINA_COUNTRY,
+      region: draft.region,
       formalizationStatus: draft.formalizationStatus,
       formalized,
       primaryChallenge: draft.primaryChallenge,
@@ -309,33 +309,22 @@ export function BusinessProfileForm({ className }: { className?: string }) {
               </select>
             </ProfileField>
 
-            <ProfileField id="country" label="País" error={errors.country}>
-              <select
+            <ProfileField id="country" label="País">
+              <input
                 id="country"
                 name="country"
-                value={draft.country}
-                onChange={(event) => updateField("country", event.target.value)}
-                aria-invalid={Boolean(errors.country)}
-                aria-describedby={describedBy("country")}
-                className={cn(
-                  profileControlClasses,
-                  errors.country && "border-danger focus:border-danger focus:ring-danger/15",
-                )}
-              >
-                <option value="">Elegí un país</option>
-                {latinAmericanCountries.map((country) => (
-                  <option key={country} value={country}>
-                    {country}
-                  </option>
-                ))}
-              </select>
+                type="text"
+                value={ARGENTINA_COUNTRY}
+                readOnly
+                aria-readonly="true"
+                className={cn(profileControlClasses, "cursor-default bg-background/70")}
+              />
             </ProfileField>
 
             <ProfileField id="region" label="Provincia, región o departamento" error={errors.region}>
-              <input
+              <select
                 id="region"
                 name="region"
-                type="text"
                 autoComplete="address-level1"
                 value={draft.region}
                 onChange={(event) => updateField("region", event.target.value)}
@@ -345,7 +334,14 @@ export function BusinessProfileForm({ className }: { className?: string }) {
                   profileControlClasses,
                   errors.region && "border-danger focus:border-danger focus:ring-danger/15",
                 )}
-              />
+              >
+                <option value="">Elegí una provincia</option>
+                {argentinaProvinces.map((province) => (
+                  <option key={province} value={province}>
+                    {province}
+                  </option>
+                ))}
+              </select>
             </ProfileField>
 
             <ProfileField

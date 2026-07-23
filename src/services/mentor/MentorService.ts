@@ -1,22 +1,12 @@
-import type { CommunicationTone } from "@/types";
+import type { MentorRequest, MentorResponse } from "@/types/mentor";
 
-export interface MentorBusinessContext {
-  firstName: string;
-  businessName: string;
-  industry: string;
-  city: string;
-  region: string;
-  primaryChallenge: string;
-  communicationTone: CommunicationTone;
-  assignedLevel: number | null;
-  completedLessonIds: string[];
-}
-
-export interface MentorRequest {
-  message: string;
-  context: MentorBusinessContext;
+export interface MentorRequestOptions {
+  signal?: AbortSignal;
 }
 
 export interface MentorService {
-  getResponse(request: MentorRequest): Promise<string>;
+  getResponse(
+    request: MentorRequest,
+    options?: MentorRequestOptions,
+  ): Promise<MentorResponse>;
 }

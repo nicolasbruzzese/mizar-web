@@ -1,4 +1,9 @@
-export type CommunicationTone = "cercano" | "directo" | "mentor" | "impulsor";
+import type {
+  CommunicationTone,
+  MentorDiagnostics,
+} from "@/types/mentor";
+
+export type { CommunicationTone } from "@/types/mentor";
 
 export type ProfileSource = "demo" | "user";
 
@@ -50,4 +55,5 @@ export interface DemoState {
   completedLessonIds: string[];
   completedDailyCardIds: string[];
   mentorMessages: MentorMessage[];
+  mentorDiagnostics: MentorDiagnostics;
 }

@@ -117,26 +117,41 @@ export const formalizationOptions: ChoiceOption<FormalizationStatus>[] = [
   { value: "partial", label: "Parcialmente." },
 ];
 
-export const latinAmericanCountries = [
-  "Argentina",
-  "Bolivia",
-  "Brasil",
-  "Chile",
-  "Colombia",
-  "Costa Rica",
-  "Ecuador",
-  "El Salvador",
-  "Guatemala",
-  "Honduras",
-  "México",
-  "Nicaragua",
-  "Panamá",
-  "Paraguay",
-  "Perú",
-  "República Dominicana",
-  "Uruguay",
-  "Venezuela",
+export const ARGENTINA_COUNTRY = "Argentina";
+
+export const argentinaProvinces = [
+  "Buenos Aires",
+  "Catamarca",
+  "Chaco",
+  "Chubut",
+  "Ciudad Autónoma de Buenos Aires",
+  "Córdoba",
+  "Corrientes",
+  "Entre Ríos",
+  "Formosa",
+  "Jujuy",
+  "La Pampa",
+  "La Rioja",
+  "Mendoza",
+  "Misiones",
+  "Neuquén",
+  "Río Negro",
+  "Salta",
+  "San Juan",
+  "San Luis",
+  "Santa Cruz",
+  "Santa Fe",
+  "Santiago del Estero",
+  "Tierra del Fuego, Antártida e Islas del Atlántico Sur",
+  "Tucumán",
 ] as const;
+
+export function isArgentinaProvince(value: unknown): value is string {
+  return (
+    typeof value === "string" &&
+    argentinaProvinces.some((province) => province === value)
+  );
+}
 
 export function employeeCountFromRange(range: string) {
   const representativeCounts: Record<string, number> = {

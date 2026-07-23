@@ -14,6 +14,7 @@ import {
 } from "@/components/onboarding/QuestionTransition";
 import { TextQuestion } from "@/components/onboarding/TextQuestion";
 import {
+  ARGENTINA_COUNTRY,
   businessSituationOptions,
   challengeOptions,
   employeeCountFromRange,
@@ -148,7 +149,7 @@ export function OnboardingFlow() {
     primaryChallenge: businessProfile.primaryChallenge ?? "",
     stage: businessProfile.stage ?? "",
     employeeRange: businessProfile.employeeRange ?? "",
-    country: businessProfile.country ?? "",
+    country: ARGENTINA_COUNTRY,
     region: businessProfile.region ?? "",
     city: businessProfile.city ?? "",
     managementConfidence: businessProfile.managementConfidence ?? "",
@@ -204,7 +205,7 @@ export function OnboardingFlow() {
         primaryChallenge: nextDraft.primaryChallenge,
         employeeRange: nextDraft.employeeRange,
         employeeCount: employeeCountFromRange(nextDraft.employeeRange),
-        country: nextDraft.country,
+        country: ARGENTINA_COUNTRY,
         region: nextDraft.region.trim(),
         city: nextDraft.city.trim(),
         managementConfidence: nextDraft.managementConfidence,
@@ -325,13 +326,9 @@ export function OnboardingFlow() {
     }
 
     if (currentStep === 6) {
-      if (!draft.country) {
-        nextErrors.country = "Elegí el país donde funciona tu negocio.";
-        focusId = "country";
-      }
-      if (draft.region.trim().length < 2) {
-        nextErrors.region = "Ingresá tu región, provincia o departamento.";
-        if (!focusId) focusId = "region";
+      if (!draft.region) {
+        nextErrors.region = "Elegí la provincia donde funciona tu negocio.";
+        focusId = "region";
       }
     }
 
@@ -606,10 +603,9 @@ export function OnboardingFlow() {
             ¿Dónde funciona tu negocio?
           </QuestionHeading>
           <LocationQuestion
-            country={draft.country}
             region={draft.region}
             city={draft.city}
-            errors={{ country: errors.country, region: errors.region }}
+            errors={{ region: errors.region }}
             onChange={(field, value) => setDraftField(field, value)}
           />
         </>

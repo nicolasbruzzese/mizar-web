@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 import { MentorComposer } from "@/components/mentor/MentorComposer";
 import { MentorContextPanel } from "@/components/mentor/MentorContextPanel";
@@ -9,74 +9,69 @@ import { MentorMessageList } from "@/components/mentor/MentorMessageList";
 import { SuggestedQuestions } from "@/components/mentor/SuggestedQuestions";
 import { PageContainer } from "@/components/layout/PageContainer";
 import { useDemo } from "@/context/DemoContext";
+import { mentorSuggestedQuestions } from "@/data/mentorResponses";
+import { getFallbackMentorResponse } from "@/services/mentor/FallbackMentorService";
+import { hybridMentorService } from "@/services/mentor/HybridMentorService";
+import { buildMentorContext } from "@/services/mentor/buildMentorContext";
 import {
-  createMentorFallbackResponse,
-  mentorSuggestedQuestions,
-} from "@/data/mentorResponses";
-import { getFirstName } from "@/lib/identity";
-import { mockMentorService } from "@/services/mentor/MockMentorService";
-import type { MentorBusinessContext } from "@/services/mentor/MentorService";
+  buildMentorResponseDiagnostics,
+  prepareMentorInputs,
+} from "@/services/mentor/prepareMentorInputs";
+import type { MentorHistoryMessage, MentorRequest } from "@/types/mentor";
+
+const MAX_MESSAGE_LENGTH = 1000;
+const MAX_HISTORY_MESSAGE_LENGTH = 1500;
+const COOLDOWN_MS = 700;
 
 function locationLabel(city: string, region: string) {
   const parts = [city.trim(), region.trim()].filter(Boolean);
   return [...new Set(parts)].join(" · ") || "Ubicación pendiente";
 }
 
-function industryLabel(industry: string) {
-  if (industry === "gastronomy") return "Gastronomía";
-  if (industry === "commerce") return "Comercio";
-  if (industry === "services") return "Servicios";
-  if (industry === "production") return "Producción";
-  return industry || "Rubro pendiente";
+function buildLimitedHistory(
+  messages: Array<{ role: "user" | "assistant"; content: string }>,
+) {
+  return messages
+    .slice(-6)
+    .map<MentorHistoryMessage>(({ role, content }) => ({
+      role,
+      content: content
+        .replace(/\s+/gu, " ")
+        .trim()
+        .slice(0, MAX_HISTORY_MESSAGE_LENGTH),
+    }))
+    .filter(({ content }) => Boolean(content));
 }
 
 export function MentorChat() {
+  const demo = useDemo();
   const {
     businessProfile,
-    assignedLevel,
-    completedLessonIds,
     mentorMessages,
     sendMentorMessage,
-    registration,
-    communicationTone,
-    profileSource,
-  } = useDemo();
+    updateMentorDiagnostics,
+  } = demo;
   const [draft, setDraft] = useState("");
   const [thinking, setThinking] = useState(false);
+  const [coolingDown, setCoolingDown] = useState(false);
+  const [validationError, setValidationError] = useState("");
   const endRef = useRef<HTMLDivElement>(null);
   const mountedRef = useRef(true);
-
-  const mentorContext = useMemo<MentorBusinessContext>(
-    () => ({
-      firstName:
-        getFirstName(registration?.fullName, profileSource) || "Hola",
-      businessName:
-        businessProfile.businessName.trim() ||
-        (profileSource === "demo" ? "Café de Lucía" : "tu negocio"),
-      industry: industryLabel(businessProfile.industry),
-      city: businessProfile.city,
-      region: businessProfile.region,
-      primaryChallenge:
-        businessProfile.primaryChallenge ||
-        (profileSource === "demo" ? "Flujo de caja" : ""),
-      communicationTone,
-      assignedLevel,
-      completedLessonIds,
-    }),
-    [
-      assignedLevel,
-      businessProfile,
-      communicationTone,
-      completedLessonIds,
-      profileSource,
-      registration,
-    ],
-  );
+  const inFlightRef = useRef(false);
+  const cooldownTimerRef = useRef<number | null>(null);
+  const requestAbortRef = useRef<AbortController | null>(null);
+  const mentorContext = buildMentorContext(demo);
 
   useEffect(() => {
     mountedRef.current = true;
     return () => {
       mountedRef.current = false;
+      inFlightRef.current = false;
+      if (cooldownTimerRef.current !== null) {
+        window.clearTimeout(cooldownTimerRef.current);
+      }
+      requestAbortRef.current?.abort();
+      requestAbortRef.current = null;
     };
   }, []);
 
@@ -91,30 +86,84 @@ export function MentorChat() {
   const sendMessage = useCallback(
     async (content: string) => {
       const message = content.trim();
-      if (!message || thinking) return;
+      if (inFlightRef.current) return;
+      if (!message) {
+        setValidationError("Escribí un mensaje antes de enviarlo.");
+        return;
+      }
+      if (message.length > MAX_MESSAGE_LENGTH) {
+        setValidationError(
+          `El mensaje puede tener hasta ${MAX_MESSAGE_LENGTH} caracteres.`,
+        );
+        return;
+      }
 
+      const request: MentorRequest = {
+        message,
+        history: buildLimitedHistory(mentorMessages),
+        context: mentorContext,
+      };
+
+      inFlightRef.current = true;
+      const requestController = new AbortController();
+      requestAbortRef.current = requestController;
+      setValidationError("");
       sendMentorMessage(message, "user");
       setDraft("");
       setThinking(true);
 
       try {
-        const response = await mockMentorService.getResponse({
-          message,
-          context: mentorContext,
+        const response = await hybridMentorService.getResponse(request, {
+          signal: requestController.signal,
         });
-        if (mountedRef.current) sendMentorMessage(response, "assistant");
+        if (mountedRef.current) {
+          sendMentorMessage(response.message, "assistant");
+          updateMentorDiagnostics({
+            lastSource: response.source,
+            durationMs: response.durationMs,
+            ...(response.model ? { model: response.model } : {}),
+            fallbackReason: response.fallbackReason,
+            ...(response.diagnostics ?? {}),
+          });
+        }
       } catch {
         if (mountedRef.current) {
+          const preparedInputs = prepareMentorInputs(request);
           sendMentorMessage(
-            createMentorFallbackResponse(mentorContext),
+            getFallbackMentorResponse(request, preparedInputs),
             "assistant",
           );
+          updateMentorDiagnostics({
+            lastSource: "fallback",
+            durationMs: 0,
+            fallbackReason: "unknown",
+            ...buildMentorResponseDiagnostics(preparedInputs),
+          });
         }
       } finally {
-        if (mountedRef.current) setThinking(false);
+        if (requestAbortRef.current === requestController) {
+          requestAbortRef.current = null;
+        }
+        if (!mountedRef.current) {
+          inFlightRef.current = false;
+          return;
+        }
+
+        setThinking(false);
+        setCoolingDown(true);
+        cooldownTimerRef.current = window.setTimeout(() => {
+          inFlightRef.current = false;
+          setCoolingDown(false);
+          cooldownTimerRef.current = null;
+        }, COOLDOWN_MS);
       }
     },
-    [mentorContext, sendMentorMessage, thinking],
+    [
+      mentorContext,
+      mentorMessages,
+      sendMentorMessage,
+      updateMentorDiagnostics,
+    ],
   );
 
   return (
@@ -125,8 +174,11 @@ export function MentorChat() {
       <div className="grid h-full min-h-0 gap-6 xl:grid-cols-[minmax(0,1fr)_300px]">
         <section className="flex h-full min-h-0 min-w-0 flex-col overflow-hidden bg-surface md:rounded-3xl md:border md:border-border md:shadow-[0_12px_40px_rgba(6,21,46,0.07)]">
           <MentorHeader
-            businessName={mentorContext.businessName}
-            location={locationLabel(mentorContext.city, mentorContext.region)}
+            businessName={mentorContext.profile.businessName ?? "Tu negocio"}
+            location={locationLabel(
+              businessProfile.city,
+              businessProfile.region,
+            )}
           />
           <MentorMessageList
             messages={mentorMessages}
@@ -135,18 +187,30 @@ export function MentorChat() {
           />
           <SuggestedQuestions
             questions={mentorSuggestedQuestions}
-            disabled={thinking}
+            disabled={thinking || coolingDown}
             onSelect={sendMessage}
           />
           <MentorComposer
             value={draft}
             thinking={thinking}
-            onChange={setDraft}
+            coolingDown={coolingDown}
+            validationError={validationError}
+            maxLength={MAX_MESSAGE_LENGTH}
+            onChange={(value) => {
+              setDraft(value);
+              if (validationError) setValidationError("");
+            }}
             onSubmit={() => sendMessage(draft)}
           />
         </section>
 
-        <MentorContextPanel context={mentorContext} />
+        <MentorContextPanel
+          context={mentorContext}
+          location={locationLabel(
+            businessProfile.city,
+            businessProfile.region,
+          )}
+        />
       </div>
     </PageContainer>
   );

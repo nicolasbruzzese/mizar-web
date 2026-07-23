@@ -2,14 +2,20 @@ import { BookOpenCheck, Building2, MapPin, Target } from "lucide-react";
 
 import { Badge } from "@/components/ui/Badge";
 import { Card } from "@/components/ui/Card";
-import type { MentorBusinessContext } from "@/services/mentor/MentorService";
+import type { MentorRequestContext } from "@/types/mentor";
 
 interface MentorContextPanelProps {
-  context: MentorBusinessContext;
+  context: MentorRequestContext;
+  location: string;
 }
 
-export function MentorContextPanel({ context }: MentorContextPanelProps) {
-  const lessonCompleted = context.completedLessonIds.includes("flujo-de-caja");
+export function MentorContextPanel({
+  context,
+  location,
+}: MentorContextPanelProps) {
+  const lessonCompleted = context.progress.completedLessons?.includes(
+    "Cómo leer tu flujo de caja",
+  );
 
   return (
     <aside className="hidden min-h-0 xl:block" aria-labelledby="mentor-context-title">
@@ -30,7 +36,9 @@ export function MentorContextPanel({ context }: MentorContextPanelProps) {
               <dt className="text-xs font-semibold uppercase tracking-[0.08em] text-text-secondary">
                 Negocio
               </dt>
-              <dd className="mt-1 font-semibold text-navy-900">{context.businessName}</dd>
+              <dd className="mt-1 font-semibold text-navy-900">
+                {context.profile.businessName ?? "Negocio pendiente"}
+              </dd>
             </div>
           </div>
           <div className="flex gap-3">
@@ -39,9 +47,7 @@ export function MentorContextPanel({ context }: MentorContextPanelProps) {
               <dt className="text-xs font-semibold uppercase tracking-[0.08em] text-text-secondary">
                 Ubicación
               </dt>
-              <dd className="mt-1 font-semibold text-navy-900">
-                {context.city || context.region}
-              </dd>
+              <dd className="mt-1 font-semibold text-navy-900">{location}</dd>
             </div>
           </div>
           <div className="flex gap-3">
@@ -50,7 +56,9 @@ export function MentorContextPanel({ context }: MentorContextPanelProps) {
               <dt className="text-xs font-semibold uppercase tracking-[0.08em] text-text-secondary">
                 Foco actual
               </dt>
-              <dd className="mt-1 font-semibold text-navy-900">{context.primaryChallenge}</dd>
+              <dd className="mt-1 font-semibold text-navy-900">
+                {context.profile.mainChallenge ?? "Foco pendiente"}
+              </dd>
             </div>
           </div>
           <div className="flex gap-3">

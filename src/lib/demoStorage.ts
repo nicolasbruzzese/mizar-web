@@ -1,5 +1,10 @@
 import { isCommunicationTone } from "@/data/communicationTones";
 import {
+  ARGENTINA_COUNTRY,
+  isArgentinaProvince,
+} from "@/data/onboarding";
+import {
+  createEmptyMentorDiagnostics,
   createInitialDemoState,
   createInitialUserState,
 } from "@/data/demoProfile";
@@ -11,6 +16,13 @@ import type {
   MentorMessage,
   RegistrationData,
 } from "@/types";
+import type {
+  MentorDiagnostics,
+  MentorFallbackReason,
+  ManagementLevel,
+  MentorResponseSource,
+  MentorTopic,
+} from "@/types/mentor";
 
 export const DEMO_SESSION_STORAGE_KEY = "mizar-demo-state:v2";
 
@@ -83,8 +95,12 @@ function mergeBusinessProfile(
         ? Math.max(0, Math.round(value.employeeCount))
         : base.employeeCount,
     employeeRange: stringValue(value.employeeRange, base.employeeRange),
-    country: stringValue(value.country, base.country),
-    region: stringValue(value.region, base.region),
+    country: ARGENTINA_COUNTRY,
+    region: isArgentinaProvince(value.region)
+      ? value.region
+      : isArgentinaProvince(base.region)
+        ? base.region
+        : "",
     city: stringValue(value.city, base.city),
     formalized:
       typeof value.formalized === "boolean" || value.formalized === null
@@ -112,7 +128,105 @@ function isMentorMessage(value: unknown): value is MentorMessage {
 
 function mentorMessages(value: unknown, fallback: MentorMessage[]) {
   if (!Array.isArray(value)) return fallback;
-  return value.filter(isMentorMessage).slice(-24);
+  return value.filter(isMentorMessage).slice(-12);
+}
+
+function isMentorSource(value: unknown): value is MentorResponseSource {
+  return value === "ai" || value === "fallback";
+}
+
+function isFallbackReason(value: unknown): value is MentorFallbackReason {
+  return [
+    "disabled",
+    "not_configured",
+    "timeout",
+    "authentication",
+    "credits",
+    "rate_limit",
+    "provider",
+    "invalid_response",
+    "network",
+    "unknown",
+  ].includes(String(value));
+}
+
+function isManagementLevel(value: unknown): value is ManagementLevel {
+  return value === "inicial" || value === "intermedio" || value === "avanzado";
+}
+
+const MENTOR_TOPICS = new Set<MentorTopic>([
+  "cash_flow",
+  "income_collection",
+  "expense_payment",
+  "weekly_records",
+  "available_balance",
+  "cash_projection",
+  "upcoming_payments",
+  "personal_business_separation",
+  "fixed_variable_costs",
+  "due_date_priority",
+  "financing",
+  "pricing",
+  "customers",
+  "formalization",
+  "taxes",
+  "professional_limits",
+]);
+
+function mentorTopics(value: unknown) {
+  if (!Array.isArray(value)) return undefined;
+  const topics = value.filter(
+    (topic): topic is MentorTopic =>
+      typeof topic === "string" && MENTOR_TOPICS.has(topic as MentorTopic),
+  );
+  return topics.length ? [...new Set(topics)].slice(0, 3) : undefined;
+}
+
+function diagnosticIds(value: unknown) {
+  if (!Array.isArray(value)) return undefined;
+  const ids = value
+    .filter((id): id is string => typeof id === "string")
+    .map((id) => id.trim().slice(0, 120))
+    .filter(Boolean);
+  return ids.length ? [...new Set(ids)].slice(0, 3) : undefined;
+}
+
+function mentorDiagnostics(value: unknown): MentorDiagnostics {
+  const empty = createEmptyMentorDiagnostics();
+  if (!isRecord(value)) return empty;
+
+  const durationMs =
+    typeof value.durationMs === "number" &&
+    Number.isFinite(value.durationMs) &&
+    value.durationMs >= 0
+      ? value.durationMs
+      : undefined;
+  const selectedTopics = mentorTopics(value.selectedTopics);
+  const selectedFragmentIds = diagnosticIds(value.selectedFragmentIds);
+
+  return {
+    enabled: typeof value.enabled === "boolean" ? value.enabled : null,
+    configured:
+      typeof value.configured === "boolean" ? value.configured : null,
+    ...(typeof value.model === "string" && value.model
+      ? { model: value.model }
+      : {}),
+    ...(isMentorSource(value.lastSource)
+      ? { lastSource: value.lastSource }
+      : {}),
+    ...(durationMs !== undefined ? { durationMs } : {}),
+    ...(isFallbackReason(value.fallbackReason)
+      ? { fallbackReason: value.fallbackReason }
+      : {}),
+    ...(selectedTopics ? { selectedTopics } : {}),
+    ...(selectedFragmentIds ? { selectedFragmentIds } : {}),
+    ...(isCommunicationTone(value.communicationTone)
+      ? { communicationTone: value.communicationTone }
+      : {}),
+    ...(isManagementLevel(value.managementLevel)
+      ? { managementLevel: value.managementLevel }
+      : {}),
+  };
 }
 
 export function deserializeDemoState(raw: string): DemoState | null {
@@ -165,6 +279,7 @@ export function deserializeDemoState(raw: string): DemoState | null {
         parsed.mentorMessages,
         base.mentorMessages,
       ),
+      mentorDiagnostics: mentorDiagnostics(parsed.mentorDiagnostics),
     };
   } catch {
     return null;
@@ -174,6 +289,6 @@ export function deserializeDemoState(raw: string): DemoState | null {
 export function serializeDemoState(state: DemoState) {
   return JSON.stringify({
     ...state,
-    mentorMessages: state.mentorMessages.slice(-24),
+    mentorMessages: state.mentorMessages.slice(-12),
   });
 }

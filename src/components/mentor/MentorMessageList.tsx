@@ -1,4 +1,4 @@
-import type { RefObject } from "react";
+import { Fragment, type RefObject } from "react";
 import { Bot, UserRound } from "lucide-react";
 
 import { cn } from "@/lib/utils";
@@ -8,6 +8,22 @@ interface MentorMessageListProps {
   messages: MentorMessage[];
   thinking: boolean;
   endRef: RefObject<HTMLDivElement | null>;
+}
+
+function renderMessageContent(content: string) {
+  return content.split(/(\*\*[^*\n]+\*\*)/g).map((part, index) => {
+    const isEmphasized = part.startsWith("**") && part.endsWith("**");
+
+    return (
+      <Fragment key={`${index}-${part.length}`}>
+        {isEmphasized ? (
+          <strong className="font-semibold">{part.slice(2, -2)}</strong>
+        ) : (
+          part
+        )}
+      </Fragment>
+    );
+  });
 }
 
 export function MentorMessageList({
@@ -55,7 +71,9 @@ export function MentorMessageList({
                     : "rounded-br-md bg-navy-900 text-white",
                 )}
               >
-                {message.content}
+                {fromMentor
+                  ? renderMessageContent(message.content)
+                  : message.content}
               </p>
             </article>
           );

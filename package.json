@@ -6,7 +6,10 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "test:mentor:smoke": "node scripts/test-mentor-smoke.mjs",
+    "test:mentor:guidelines": "node scripts/test-mentor-guidelines.mjs",
+    "test:mentor:load": "node scripts/load-test-mentor.mjs"
   },
   "dependencies": {
     "clsx": "^2.1.1",

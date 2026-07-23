@@ -1,5 +1,7 @@
 import type { BusinessProfile, DemoState, RegistrationData } from "@/types";
+import type { MentorDiagnostics } from "@/types/mentor";
 import { DEFAULT_COMMUNICATION_TONE } from "@/data/communicationTones";
+import { ARGENTINA_COUNTRY } from "@/data/onboarding";
 import { createMentorWelcomeMessage } from "@/data/mentorResponses";
 import { DEMO_FIRST_NAME, getFirstName } from "@/lib/identity";
 
@@ -12,13 +14,20 @@ export const demoBusinessProfile: BusinessProfile = {
   stage: "operating",
   employeeCount: 2,
   employeeRange: "2-5",
-  country: "Argentina",
+  country: ARGENTINA_COUNTRY,
   region: "Córdoba",
   city: "Córdoba",
   formalized: null,
   formalizationStatus: "partial",
   managementConfidence: "some-records",
 };
+
+export function createEmptyMentorDiagnostics(): MentorDiagnostics {
+  return {
+    enabled: null,
+    configured: null,
+  };
+}
 
 export function createEmptyBusinessProfile(): BusinessProfile {
   return {
@@ -30,7 +39,7 @@ export function createEmptyBusinessProfile(): BusinessProfile {
     stage: "starting",
     employeeCount: 1,
     employeeRange: "",
-    country: "",
+    country: ARGENTINA_COUNTRY,
     region: "",
     city: "",
     formalized: null,
@@ -61,6 +70,7 @@ export function createInitialDemoState(): DemoState {
         createdAt: "2026-06-01T09:00:00.000Z",
       },
     ],
+    mentorDiagnostics: createEmptyMentorDiagnostics(),
   };
 }
 
@@ -78,6 +88,7 @@ export function createInitialRenderState(): DemoState {
         createdAt: "2026-06-01T09:00:00.000Z",
       },
     ],
+    mentorDiagnostics: createEmptyMentorDiagnostics(),
   };
 }
 
@@ -107,5 +118,6 @@ export function createInitialUserState(
         createdAt: new Date().toISOString(),
       },
     ],
+    mentorDiagnostics: createEmptyMentorDiagnostics(),
   };
 }
