@@ -32,7 +32,7 @@ export function MobileMenu({ open, onClose, triggerRef, id }: MobileMenuProps) {
     const focusable = panel?.querySelectorAll<HTMLElement>(
       'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])',
     );
-    focusable?.[0]?.focus();
+    focusable?.[0]?.focus({ preventScroll: true });
 
     function handleKeyDown(event: KeyboardEvent) {
       if (event.key === "Escape") {
@@ -64,8 +64,8 @@ export function MobileMenu({ open, onClose, triggerRef, id }: MobileMenuProps) {
   return (
     <div
       className={cn(
-        "fixed inset-x-0 bottom-0 top-[72px] z-40 overflow-hidden transition-opacity duration-200 lg:hidden",
-        open ? "pointer-events-auto opacity-100" : "pointer-events-none opacity-0",
+        "fixed inset-x-0 bottom-0 top-[72px] z-40 overflow-hidden lg:hidden",
+        open ? "pointer-events-auto" : "pointer-events-none",
       )}
       aria-hidden={!open}
       inert={!open}
@@ -73,7 +73,10 @@ export function MobileMenu({ open, onClose, triggerRef, id }: MobileMenuProps) {
       <button
         type="button"
         aria-label="Cerrar menú"
-        className="absolute inset-0 bg-navy-950/25 backdrop-blur-[2px]"
+        className={cn(
+          "absolute inset-0 bg-navy-950/30 transition-opacity duration-200 ease-out motion-reduce:transition-none",
+          open ? "opacity-100" : "opacity-0",
+        )}
         onClick={() => {
           onClose();
           triggerRef.current?.focus();
@@ -87,7 +90,7 @@ export function MobileMenu({ open, onClose, triggerRef, id }: MobileMenuProps) {
         aria-modal="true"
         aria-label="Navegación principal"
         className={cn(
-          "relative ml-auto max-h-full w-[min(90vw,360px)] overflow-y-auto rounded-bl-[28px] border-b border-l border-border bg-surface p-5 shadow-[0_20px_60px_rgba(6,21,46,0.2)] transition-transform duration-200 ease-out sm:p-6",
+          "relative ml-auto max-h-full w-[min(90vw,360px)] transform-gpu overflow-y-auto overscroll-contain rounded-bl-[28px] border-b border-l border-border bg-surface p-5 shadow-[0_16px_40px_rgba(6,21,46,0.18)] transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] [backface-visibility:hidden] [will-change:transform] motion-reduce:transition-none sm:p-6",
           open ? "translate-x-0" : "translate-x-full",
         )}
       >
