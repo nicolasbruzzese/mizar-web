@@ -124,7 +124,7 @@ export function RegistrationForm() {
 
           <Card className="shadow-[0_20px_55px_rgba(6,21,46,0.09)]">
             <CardContent className="p-5 pt-5 sm:p-8 sm:pt-8 lg:p-10 lg:pt-10">
-              <div className="max-w-xl">
+              <div>
                 <p className="mb-2 text-xs font-bold uppercase tracking-[0.16em] text-teal-700">
                   Empecemos por vos
                 </p>
