@@ -1,7 +1,7 @@
-import { ArrowRight, Sparkles } from "lucide-react";
+import { Sparkles } from "lucide-react";
 
+import { RegistrationStartButton } from "@/components/marketing/RegistrationStartButton";
 import { Reveal } from "@/components/motion/Reveal";
-import { ButtonLink } from "@/components/ui/Button";
 
 export function FinalCTA() {
   return (
@@ -17,14 +17,12 @@ export function FinalCTA() {
             <p className="mx-auto mt-4 max-w-xl text-lg leading-8 text-teal-100">
               Contanos dónde estás y empezá a construir una rutina más simple para decidir mejor.
             </p>
-            <ButtonLink
-              href="/registro"
-              size="lg"
+            <RegistrationStartButton
+              source="final-cta"
               className="mt-8 w-full sm:w-auto"
-              trailingIcon={<ArrowRight aria-hidden="true" size={18} />}
             >
               Empezar con Mizar
-            </ButtonLink>
+            </RegistrationStartButton>
           </div>
         </div>
       </Reveal>

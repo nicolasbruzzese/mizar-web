@@ -1,9 +1,7 @@
 "use client";
 
-import { useRef, useState, type FormEvent } from "react";
-import { ArrowRight, Info } from "lucide-react";
+import { Info } from "lucide-react";
 
-import { Button } from "@/components/ui/Button";
 import { cn } from "@/lib/utils";
 
 export interface RegistrationDataDraft {
@@ -12,75 +10,34 @@ export interface RegistrationDataDraft {
   acceptedTerms: boolean;
 }
 
+export type RegistrationDataErrors = Partial<
+  Record<keyof RegistrationDataDraft, string>
+>;
+
 interface RegistrationDataFieldsProps {
   value: RegistrationDataDraft;
+  errors?: RegistrationDataErrors;
   onChange: (value: RegistrationDataDraft) => void;
-  onContinue: () => void;
   disabled?: boolean;
 }
 
-type FormErrors = Partial<Record<keyof RegistrationDataDraft, string>>;
-
-const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+export const registrationEmailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export function RegistrationDataFields({
   value,
+  errors = {},
   onChange,
-  onContinue,
   disabled = false,
 }: RegistrationDataFieldsProps) {
-  const [errors, setErrors] = useState<FormErrors>({});
-  const nameRef = useRef<HTMLInputElement>(null);
-  const emailRef = useRef<HTMLInputElement>(null);
-  const acceptanceRef = useRef<HTMLInputElement>(null);
-
   function updateField<K extends keyof RegistrationDataDraft>(
     field: K,
     nextValue: RegistrationDataDraft[K],
   ) {
     onChange({ ...value, [field]: nextValue });
-    if (errors[field]) {
-      setErrors((current) => ({ ...current, [field]: undefined }));
-    }
-  }
-
-  function validate() {
-    const nextErrors: FormErrors = {};
-    if (value.fullName.trim().length < 2) {
-      nextErrors.fullName =
-        "Ingresá tu nombre completo para que podamos acompañarte.";
-    }
-    if (!emailPattern.test(value.email.trim())) {
-      nextErrors.email =
-        "Ingresá un correo válido, por ejemplo nombre@correo.com.";
-    }
-    if (!value.acceptedTerms) {
-      nextErrors.acceptedTerms =
-        "Necesitamos tu aceptación para personalizar la experiencia.";
-    }
-    return nextErrors;
-  }
-
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    const nextErrors = validate();
-    setErrors(nextErrors);
-
-    if (Object.keys(nextErrors).length > 0) {
-      const target = nextErrors.fullName
-        ? nameRef.current
-        : nextErrors.email
-          ? emailRef.current
-          : acceptanceRef.current;
-      window.requestAnimationFrame(() => target?.focus());
-      return;
-    }
-
-    onContinue();
   }
 
   return (
-    <form className="mt-7 space-y-4 sm:mt-8" onSubmit={handleSubmit} noValidate>
+    <div className="mt-7 space-y-4 sm:mt-8">
       <div>
         <label
           htmlFor="fullName"
@@ -89,17 +46,17 @@ export function RegistrationDataFields({
           Nombre completo
         </label>
         <input
-          ref={nameRef}
           id="fullName"
           name="fullName"
           type="text"
           autoComplete="name"
           value={value.fullName}
+          disabled={disabled}
           onChange={(event) => updateField("fullName", event.target.value)}
           aria-invalid={Boolean(errors.fullName)}
           aria-describedby={errors.fullName ? "fullName-error" : undefined}
           className={cn(
-            "h-13 w-full rounded-xl border bg-surface px-4 text-base text-navy-950 outline-none transition-[border-color,box-shadow] duration-200 placeholder:text-text-secondary/70 focus:border-teal-600 focus:ring-3 focus:ring-teal-600/15",
+            "h-14 w-full rounded-2xl border bg-surface px-4 text-base text-navy-950 shadow-[0_3px_12px_rgba(6,21,46,0.035)] outline-none transition-[border-color,box-shadow] duration-200 placeholder:text-text-secondary/70 focus:border-teal-600 focus:ring-3 focus:ring-teal-600/15 disabled:cursor-not-allowed disabled:opacity-65",
             errors.fullName &&
               "border-danger focus:border-danger focus:ring-danger/15",
           )}
@@ -131,18 +88,18 @@ export function RegistrationDataFields({
           Correo electrónico
         </label>
         <input
-          ref={emailRef}
           id="email"
           name="email"
           type="email"
           inputMode="email"
           autoComplete="email"
           value={value.email}
+          disabled={disabled}
           onChange={(event) => updateField("email", event.target.value)}
           aria-invalid={Boolean(errors.email)}
           aria-describedby={errors.email ? "email-error" : undefined}
           className={cn(
-            "h-13 w-full rounded-xl border bg-surface px-4 text-base text-navy-950 outline-none transition-[border-color,box-shadow] duration-200 placeholder:text-text-secondary/70 focus:border-teal-600 focus:ring-3 focus:ring-teal-600/15",
+            "h-14 w-full rounded-2xl border bg-surface px-4 text-base text-navy-950 shadow-[0_3px_12px_rgba(6,21,46,0.035)] outline-none transition-[border-color,box-shadow] duration-200 placeholder:text-text-secondary/70 focus:border-teal-600 focus:ring-3 focus:ring-teal-600/15 disabled:cursor-not-allowed disabled:opacity-65",
             errors.email &&
               "border-danger focus:border-danger focus:ring-danger/15",
           )}
@@ -169,15 +126,17 @@ export function RegistrationDataFields({
       <div>
         <label
           className={cn(
-            "flex cursor-pointer items-start gap-3 rounded-xl border bg-background p-4 transition-[border-color,background-color,box-shadow] duration-200 hover:border-teal-600/45 focus-within:border-teal-600 focus-within:ring-3 focus-within:ring-teal-600/15",
+            "flex cursor-pointer items-start gap-3 rounded-2xl border bg-surface p-4 transition-[border-color,background-color,box-shadow] duration-200 hover:border-teal-600/45 focus-within:border-teal-600 focus-within:ring-3 focus-within:ring-teal-600/15",
             errors.acceptedTerms && "border-danger",
+            disabled && "cursor-not-allowed opacity-65",
           )}
         >
           <input
-            ref={acceptanceRef}
+            id="acceptedTerms"
             type="checkbox"
             name="acceptedTerms"
             checked={value.acceptedTerms}
+            disabled={disabled}
             onChange={(event) =>
               updateField("acceptedTerms", event.target.checked)
             }
@@ -215,16 +174,6 @@ export function RegistrationDataFields({
         </div>
       </div>
 
-      <Button
-        type="submit"
-        size="lg"
-        className="w-full"
-        disabled={disabled}
-        trailingIcon={<ArrowRight aria-hidden="true" size={18} />}
-      >
-        Continuar
-      </Button>
-
       <div className="flex items-start gap-2 rounded-xl bg-teal-50 px-3.5 py-3 text-sm leading-5 text-teal-800">
         <Info aria-hidden="true" className="mt-0.5 shrink-0" size={16} />
         <p>
@@ -232,6 +181,6 @@ export function RegistrationDataFields({
           tus datos.
         </p>
       </div>
-    </form>
+    </div>
   );
 }

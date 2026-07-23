@@ -1,4 +1,8 @@
-import type { BusinessStage, FormalizationStatus } from "@/types";
+import type {
+  BusinessChallenge,
+  BusinessStage,
+  FormalizationStatus,
+} from "@/types";
 
 export interface ChoiceOption<T extends string = string> {
   value: T;
@@ -12,7 +16,7 @@ export interface OnboardingStepMeta {
   contextDescription: string;
 }
 
-export const ONBOARDING_TOTAL_STEPS = 7;
+export const ONBOARDING_TOTAL_STEPS = 9;
 
 export const onboardingSteps: OnboardingStepMeta[] = [
   {
@@ -57,6 +61,18 @@ export const onboardingSteps: OnboardingStepMeta[] = [
     contextDescription:
       "No buscamos respuestas perfectas: queremos entender cómo acompañarte mejor desde hoy.",
   },
+  {
+    eyebrow: "Sobre vos",
+    contextTitle: "Ahora sí, conozcámonos.",
+    contextDescription:
+      "Tus datos personales nos permiten guardar y personalizar esta experiencia de demostración.",
+  },
+  {
+    eyebrow: "Tu acompañamiento",
+    contextTitle: "Elegí cómo querés avanzar.",
+    contextDescription:
+      "El estilo cambia la forma de responder, pero siempre conserva recomendaciones claras y útiles.",
+  },
 ];
 
 export const businessSituationOptions: ChoiceOption[] = [
@@ -72,16 +88,16 @@ export const industryOptions: ChoiceOption[] = [
   { value: "other", label: "Otro." },
 ];
 
-export const challengeOptions: ChoiceOption[] = [
+export const challengeOptions: ChoiceOption<BusinessChallenge>[] = [
   {
-    value: "Flujo de caja",
+    value: "cash-flow",
     label: "Flujo de caja.",
     description: "Ordenar lo que entra, lo que sale y anticipar pagos.",
   },
-  { value: "Conseguir clientes", label: "Conseguir clientes." },
-  { value: "Precios y márgenes", label: "Precios y márgenes." },
-  { value: "Administración", label: "Administración." },
-  { value: "Impuestos", label: "Impuestos." },
+  { value: "customers", label: "Conseguir clientes." },
+  { value: "pricing-margins", label: "Precios y márgenes." },
+  { value: "administration", label: "Administración." },
+  { value: "taxes", label: "Impuestos." },
 ];
 
 export const stageOptions: ChoiceOption<BusinessStage>[] = [

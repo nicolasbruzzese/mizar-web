@@ -10,6 +10,7 @@ export const demoBusinessProfile: BusinessProfile = {
   businessSituation: "operating",
   industry: "gastronomy",
   otherIndustry: "",
+  mainChallenges: ["cash-flow"],
   primaryChallenge: "Flujo de caja",
   stage: "operating",
   employeeCount: 2,
@@ -35,6 +36,7 @@ export function createEmptyBusinessProfile(): BusinessProfile {
     businessSituation: "",
     industry: "",
     otherIndustry: "",
+    mainChallenges: [],
     primaryChallenge: "",
     stage: "starting",
     employeeCount: 1,
@@ -51,6 +53,7 @@ export function createEmptyBusinessProfile(): BusinessProfile {
 export function createInitialDemoState(): DemoState {
   return {
     registration: null,
+    registrationDraft: null,
     businessProfile: { ...demoBusinessProfile },
     communicationTone: DEFAULT_COMMUNICATION_TONE,
     profileSource: "demo",
@@ -99,6 +102,7 @@ export function createInitialUserState(
 
   return {
     registration,
+    registrationDraft: null,
     businessProfile: createEmptyBusinessProfile(),
     communicationTone: registration.communicationTone,
     profileSource: "user",

@@ -71,6 +71,7 @@ export interface MentorBusinessProfileContext {
   region?: string;
   city?: string;
   formalized?: string;
+  mainChallenges?: string[];
   mainChallenge?: string;
   managementPerception?: string;
   availableTimeMinutes?: number;

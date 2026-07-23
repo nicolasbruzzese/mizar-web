@@ -6,6 +6,7 @@ import {
   teamSizeOptions,
 } from "@/data/onboarding";
 import { ARGENTINA_COUNTRY } from "@/data/onboarding";
+import { businessChallengeLabel } from "@/data/registration";
 import { getFirstName } from "@/lib/identity";
 import type { DemoState } from "@/types";
 import type {
@@ -90,6 +91,9 @@ export function buildMentorContext(
     managementOptions,
   );
   const filteredSnapshot = explicitFinancialSnapshot(financialSnapshot);
+  const mainChallenges = businessProfile.mainChallenges.map(
+    businessChallengeLabel,
+  );
   const firstName = getFirstName(
     state.registration?.fullName,
     state.profileSource,
@@ -109,9 +113,12 @@ export function buildMentorContext(
       ...(businessProfile.region ? { region: businessProfile.region } : {}),
       ...(businessProfile.city ? { city: businessProfile.city } : {}),
       ...(formalized ? { formalized } : {}),
-      ...(businessProfile.primaryChallenge
-        ? { mainChallenge: businessProfile.primaryChallenge }
-        : {}),
+      ...(mainChallenges.length ? { mainChallenges } : {}),
+      ...(mainChallenges[0]
+        ? { mainChallenge: mainChallenges[0] }
+        : businessProfile.primaryChallenge
+          ? { mainChallenge: businessProfile.primaryChallenge }
+          : {}),
       ...(managementPerception ? { managementPerception } : {}),
       currency: "ARS",
       currencyLabel: "pesos argentinos",

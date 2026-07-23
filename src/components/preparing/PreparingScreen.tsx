@@ -8,6 +8,7 @@ import { ButtonLink } from "@/components/ui/Button";
 import { ProgressBar } from "@/components/ui/ProgressBar";
 import { useDemo } from "@/context/DemoContext";
 import { demoBusinessProfile } from "@/data/demoProfile";
+import { businessChallengeLabel } from "@/data/registration";
 import { getFirstName } from "@/lib/identity";
 import { cn } from "@/lib/utils";
 
@@ -30,11 +31,15 @@ export function PreparingScreen() {
     (profileSource === "demo"
       ? demoBusinessProfile.businessName
       : "tu negocio");
-  const primaryChallenge =
-    businessProfile.primaryChallenge ||
-    (profileSource === "demo"
-      ? demoBusinessProfile.primaryChallenge
-      : "tu principal desafío");
+  const mainChallenges =
+    businessProfile.mainChallenges.length > 0
+      ? businessProfile.mainChallenges
+      : profileSource === "demo"
+        ? demoBusinessProfile.mainChallenges
+        : [];
+  const challengeSummary =
+    mainChallenges.map(businessChallengeLabel).join(" y ").toLocaleLowerCase("es") ||
+    "tu principal desafío";
 
   useEffect(() => {
     const reducedMotion = window.matchMedia(
@@ -140,7 +145,7 @@ export function PreparingScreen() {
 
             <p className="mt-3 max-w-md text-base leading-7 text-text-secondary">
               {isReady
-                ? `Preparamos un primer recorrido para ${businessName}, empezando por ${primaryChallenge.toLocaleLowerCase("es")}.`
+                ? `Preparamos un primer recorrido para ${businessName}, empezando por ${challengeSummary}.`
                 : `Estamos usando lo que nos contaste sobre ${businessName} para ordenar tus próximos pasos.`}
             </p>
 

@@ -40,7 +40,9 @@ function fragmentScore(
   const profile = context.profile;
   const progress = context.progress;
   const lesson = normalize(progress.currentLesson);
-  const challenge = normalize(profile.mainChallenge);
+  const challenge = normalize(
+    profile.mainChallenges?.join(" ") ?? profile.mainChallenge,
+  );
   const attention = normalize(progress.currentAttention);
 
   let score = fragment.applicableLevels.includes(level) ? 1 : 0;
@@ -110,4 +112,3 @@ export function selectCuratedMentorContent({
 
   return selected;
 }
-

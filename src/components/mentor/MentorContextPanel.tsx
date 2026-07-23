@@ -57,7 +57,9 @@ export function MentorContextPanel({
                 Foco actual
               </dt>
               <dd className="mt-1 font-semibold text-navy-900">
-                {context.profile.mainChallenge ?? "Foco pendiente"}
+                {context.profile.mainChallenges?.join(", ") ??
+                  context.profile.mainChallenge ??
+                  "Foco pendiente"}
               </dd>
             </div>
           </div>

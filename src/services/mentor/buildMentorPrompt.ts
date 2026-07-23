@@ -60,7 +60,15 @@ function buildReadableProfile(inputs: MentorResponseInputs) {
   addLine(lines, "Ubicación", location);
   addLine(lines, "Etapa", profile.stage);
   addLine(lines, "Empleados", profile.employees);
-  addLine(lines, "Principal desafío", profile.mainChallenge);
+  if (profile.mainChallenges?.length) {
+    addLine(
+      lines,
+      "Principales desafíos",
+      profile.mainChallenges.join("; "),
+    );
+  } else {
+    addLine(lines, "Principal desafío", profile.mainChallenge);
+  }
   addLine(lines, "Formalización", profile.formalized);
   addLine(lines, "Percepción de la gestión", profile.managementPerception);
   addLine(lines, "Moneda", `${profile.currency} (${profile.currencyLabel})`);

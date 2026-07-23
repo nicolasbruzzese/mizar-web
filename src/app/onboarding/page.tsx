@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
-
-import { OnboardingFlow } from "@/components/onboarding/OnboardingFlow";
+import { redirect } from "next/navigation";
 
 export const metadata: Metadata = {
   title: "Contanos sobre tu negocio — Mizar",
@@ -8,5 +7,5 @@ export const metadata: Metadata = {
 };
 
 export default function OnboardingPage() {
-  return <OnboardingFlow />;
+  redirect("/registro");
 }

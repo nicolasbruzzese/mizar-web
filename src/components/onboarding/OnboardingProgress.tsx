@@ -21,7 +21,7 @@ export function OnboardingProgress({
       </div>
       <ProgressBar
         value={percentage}
-        ariaLabel={`Progreso del onboarding: ${percentage}%`}
+        ariaLabel={`Progreso del registro: ${percentage}%`}
       />
     </div>
   );

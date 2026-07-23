@@ -6,7 +6,8 @@ import { useCallback, useId, useRef, useState } from "react";
 import { ArrowRight, Menu, X } from "lucide-react";
 
 import { MobileMenu } from "@/components/marketing/MobileMenu";
-import { ButtonLink } from "@/components/ui/Button";
+import { Button } from "@/components/ui/Button";
+import { useStartRegistration } from "@/hooks/useStartRegistration";
 
 const navigation = [
   { href: "#como-funciona", label: "Cómo funciona" },
@@ -15,10 +16,15 @@ const navigation = [
 ];
 
 export function LandingHeader() {
+  const startRegistration = useStartRegistration();
   const [menuOpen, setMenuOpen] = useState(false);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const menuId = useId();
   const closeMenu = useCallback(() => setMenuOpen(false), []);
+  const handleStart = useCallback(() => {
+    setMenuOpen(false);
+    startRegistration({ source: "header" });
+  }, [startRegistration]);
 
   return (
     <>
@@ -58,13 +64,14 @@ export function LandingHeader() {
         </nav>
 
         <div className="hidden items-center gap-2 lg:flex">
-          <ButtonLink
-            href="/registro"
+          <Button
+            type="button"
             size="sm"
+            onClick={handleStart}
             trailingIcon={<ArrowRight aria-hidden="true" size={16} />}
           >
             Empezar
-          </ButtonLink>
+          </Button>
         </div>
 
         <button
@@ -80,7 +87,13 @@ export function LandingHeader() {
         </button>
       </div>
       </header>
-      <MobileMenu open={menuOpen} onClose={closeMenu} triggerRef={triggerRef} id={menuId} />
+      <MobileMenu
+        open={menuOpen}
+        onClose={closeMenu}
+        onStart={handleStart}
+        triggerRef={triggerRef}
+        id={menuId}
+      />
     </>
   );
 }

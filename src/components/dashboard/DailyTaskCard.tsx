@@ -29,6 +29,7 @@ interface DailyTaskCardProps {
   detailId?: string;
   children?: ReactNode;
   className?: string;
+  highlighted?: boolean;
 }
 
 const kindStyles = {
@@ -66,6 +67,7 @@ export function DailyTaskCard({
   detailId,
   children,
   className,
+  highlighted = false,
 }: DailyTaskCardProps) {
   const style = kindStyles[kind];
   const Icon = style.icon;
@@ -73,11 +75,20 @@ export function DailyTaskCard({
   return (
     <Card
       className={cn(
-        "today-enter overflow-hidden transition-[border-color,background-color,box-shadow] duration-[240ms]",
+        "today-enter relative overflow-hidden transition-[border-color,background-color,box-shadow] duration-[240ms]",
+        highlighted &&
+          !completed &&
+          "border-teal-600/45 shadow-[0_12px_32px_rgba(0,158,155,0.12)]",
         completed && "border-teal-600/35 bg-teal-50/65 shadow-[0_8px_24px_rgba(0,158,155,0.08)]",
         className,
       )}
     >
+      {highlighted && !completed ? (
+        <span
+          aria-hidden="true"
+          className="absolute inset-y-5 left-0 w-1 rounded-r-full bg-teal-600"
+        />
+      ) : null}
       <div className="p-4 sm:p-5">
         <div className="flex items-start gap-3.5">
           <span

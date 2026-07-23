@@ -6,8 +6,14 @@ import {
 import {
   createEmptyMentorDiagnostics,
   createInitialDemoState,
+  createInitialRenderState,
   createInitialUserState,
 } from "@/data/demoProfile";
+import {
+  createRegistrationDraft,
+  normalizeBusinessChallenges,
+  primaryChallengeFrom,
+} from "@/data/registration";
 import type {
   BusinessProfile,
   BusinessStage,
@@ -15,6 +21,8 @@ import type {
   FormalizationStatus,
   MentorMessage,
   RegistrationData,
+  RegistrationDraft,
+  RegistrationEntrySource,
 } from "@/types";
 import type {
   MentorDiagnostics,
@@ -24,7 +32,8 @@ import type {
   MentorTopic,
 } from "@/types/mentor";
 
-export const DEMO_SESSION_STORAGE_KEY = "mizar-demo-state:v2";
+export const DEMO_SESSION_STORAGE_KEY = "mizar-demo-state:v3";
+export const LEGACY_DEMO_SESSION_STORAGE_KEYS = ["mizar-demo-state:v2"] as const;
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
@@ -45,6 +54,17 @@ function stringArray(value: unknown, fallback: string[]) {
 
 function isBusinessStage(value: unknown): value is BusinessStage {
   return ["idea", "starting", "operating", "growing"].includes(String(value));
+}
+
+function isRegistrationEntrySource(
+  value: unknown,
+): value is RegistrationEntrySource {
+  return [
+    "header",
+    "hero-business-name",
+    "final-cta",
+    "direct",
+  ].includes(String(value));
 }
 
 function isFormalizationStatus(
@@ -75,6 +95,10 @@ function mergeBusinessProfile(
   value: unknown,
 ): BusinessProfile {
   if (!isRecord(value)) return base;
+  const mainChallenges = normalizeBusinessChallenges(
+    value.mainChallenges,
+    value.primaryChallenge,
+  );
 
   return {
     businessName: stringValue(value.businessName, base.businessName),
@@ -84,10 +108,12 @@ function mergeBusinessProfile(
     ),
     industry: stringValue(value.industry, base.industry),
     otherIndustry: stringValue(value.otherIndustry, base.otherIndustry),
-    primaryChallenge: stringValue(
-      value.primaryChallenge,
-      base.primaryChallenge,
-    ),
+    mainChallenges: mainChallenges.length
+      ? mainChallenges
+      : base.mainChallenges,
+    primaryChallenge:
+      primaryChallengeFrom(mainChallenges) ||
+      stringValue(value.primaryChallenge, base.primaryChallenge),
     stage: isBusinessStage(value.stage) ? value.stage : base.stage,
     employeeCount:
       typeof value.employeeCount === "number" &&
@@ -113,6 +139,85 @@ function mergeBusinessProfile(
       value.managementConfidence,
       base.managementConfidence,
     ),
+  };
+}
+
+function registrationDraftFromStored(
+  value: unknown,
+): RegistrationDraft | null {
+  if (!isRecord(value)) return null;
+
+  const entrySource = isRegistrationEntrySource(value.entrySource)
+    ? value.entrySource
+    : "direct";
+  const base = createRegistrationDraft({
+    source: entrySource,
+    businessName: stringValue(value.businessName, ""),
+  });
+  const currentStep =
+    typeof value.currentStep === "number" && Number.isFinite(value.currentStep)
+      ? Math.min(9, Math.max(1, Math.round(value.currentStep)))
+      : 1;
+
+  return {
+    ...base,
+    currentStep,
+    businessName: stringValue(value.businessName, "").slice(0, 80),
+    businessSituation: stringValue(value.businessSituation, ""),
+    industry: stringValue(value.industry, ""),
+    otherIndustry: stringValue(value.otherIndustry, ""),
+    mainChallenges: normalizeBusinessChallenges(
+      value.mainChallenges,
+      value.primaryChallenge,
+    ),
+    stage: isBusinessStage(value.stage) ? value.stage : "",
+    employeeRange: stringValue(value.employeeRange, ""),
+    country: ARGENTINA_COUNTRY,
+    region: isArgentinaProvince(value.region) ? value.region : "",
+    city: stringValue(value.city, ""),
+    managementConfidence: stringValue(value.managementConfidence, ""),
+    formalizationStatus: isFormalizationStatus(value.formalizationStatus)
+      ? value.formalizationStatus
+      : "",
+    fullName: stringValue(value.fullName, ""),
+    email: stringValue(value.email, ""),
+    acceptedTerms: booleanValue(value.acceptedTerms, false),
+    communicationTone: isCommunicationTone(value.communicationTone)
+      ? value.communicationTone
+      : "cercano",
+  };
+}
+
+function legacyRegistrationDraft(
+  parsed: Record<string, unknown>,
+  businessProfile: BusinessProfile,
+  registration: RegistrationData | null,
+): RegistrationDraft | null {
+  if (
+    parsed.registrationDraft !== undefined ||
+    parsed.onboardingCompleted === true ||
+    (parsed.profileSource !== "user" && !registration)
+  ) {
+    return null;
+  }
+
+  return {
+    ...createRegistrationDraft({ source: "direct" }),
+    businessName: businessProfile.businessName,
+    businessSituation: businessProfile.businessSituation,
+    industry: businessProfile.industry,
+    otherIndustry: businessProfile.otherIndustry,
+    mainChallenges: businessProfile.mainChallenges,
+    stage: businessProfile.stage,
+    employeeRange: businessProfile.employeeRange,
+    region: businessProfile.region,
+    city: businessProfile.city,
+    managementConfidence: businessProfile.managementConfidence,
+    formalizationStatus: businessProfile.formalizationStatus,
+    fullName: registration?.fullName ?? "",
+    email: registration?.email ?? "",
+    acceptedTerms: registration?.acceptedTerms ?? false,
+    communicationTone: registration?.communicationTone ?? "cercano",
   };
 }
 
@@ -235,9 +340,13 @@ export function deserializeDemoState(raw: string): DemoState | null {
     if (!isRecord(parsed)) return null;
 
     const registration = registrationFromStored(parsed.registration);
+    const isUserProfile =
+      Boolean(registration) || parsed.profileSource === "user";
     const base = registration
       ? createInitialUserState(registration)
-      : createInitialDemoState();
+      : isUserProfile
+        ? createInitialRenderState()
+        : createInitialDemoState();
     const communicationTone = isCommunicationTone(parsed.communicationTone)
       ? parsed.communicationTone
       : registration?.communicationTone ?? "cercano";
@@ -247,17 +356,29 @@ export function deserializeDemoState(raw: string): DemoState | null {
         ? Math.min(5, Math.max(1, Math.round(parsed.assignedLevel)))
         : null;
 
+    const businessProfile = mergeBusinessProfile(
+      base.businessProfile,
+      parsed.businessProfile,
+    );
+    const storedRegistrationDraft = registrationDraftFromStored(
+      parsed.registrationDraft,
+    );
+
     return {
       ...base,
       registration: registration
         ? { ...registration, communicationTone }
         : null,
       communicationTone,
-      profileSource: registration ? "user" : "demo",
-      businessProfile: mergeBusinessProfile(
-        base.businessProfile,
-        parsed.businessProfile,
-      ),
+      profileSource: isUserProfile ? "user" : "demo",
+      registrationDraft:
+        storedRegistrationDraft ??
+        legacyRegistrationDraft(
+          parsed,
+          businessProfile,
+          registration,
+        ),
+      businessProfile,
       onboardingCompleted: booleanValue(
         parsed.onboardingCompleted,
         base.onboardingCompleted,
@@ -288,6 +409,7 @@ export function deserializeDemoState(raw: string): DemoState | null {
 
 export function serializeDemoState(state: DemoState) {
   return JSON.stringify({
+    schemaVersion: 3,
     ...state,
     mentorMessages: state.mentorMessages.slice(-12),
   });

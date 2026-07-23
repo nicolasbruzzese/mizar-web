@@ -7,6 +7,19 @@ export type { CommunicationTone } from "@/types/mentor";
 
 export type ProfileSource = "demo" | "user";
 
+export type RegistrationEntrySource =
+  | "header"
+  | "hero-business-name"
+  | "final-cta"
+  | "direct";
+
+export type BusinessChallenge =
+  | "cash-flow"
+  | "customers"
+  | "pricing-margins"
+  | "administration"
+  | "taxes";
+
 export interface RegistrationData {
   fullName: string;
   email: string;
@@ -23,6 +36,8 @@ export interface BusinessProfile {
   businessSituation: string;
   industry: string;
   otherIndustry: string;
+  mainChallenges: BusinessChallenge[];
+  /** Compatibilidad temporal para consumidores que todavía esperan un solo foco. */
   primaryChallenge: string;
   stage: BusinessStage;
   employeeCount: number;
@@ -33,6 +48,27 @@ export interface BusinessProfile {
   formalized: boolean | null;
   formalizationStatus: FormalizationStatus | "";
   managementConfidence: string;
+}
+
+export interface RegistrationDraft {
+  entrySource: RegistrationEntrySource;
+  currentStep: number;
+  businessName: string;
+  businessSituation: string;
+  industry: string;
+  otherIndustry: string;
+  mainChallenges: BusinessChallenge[];
+  stage: BusinessStage | "";
+  employeeRange: string;
+  country: "Argentina";
+  region: string;
+  city: string;
+  managementConfidence: string;
+  formalizationStatus: FormalizationStatus | "";
+  fullName: string;
+  email: string;
+  acceptedTerms: boolean;
+  communicationTone: CommunicationTone;
 }
 
 export type MentorMessageRole = "user" | "assistant";
@@ -46,6 +82,7 @@ export interface MentorMessage {
 
 export interface DemoState {
   registration: RegistrationData | null;
+  registrationDraft: RegistrationDraft | null;
   businessProfile: BusinessProfile;
   communicationTone: CommunicationTone;
   profileSource: ProfileSource;

@@ -33,6 +33,7 @@ const PROFILE_KEYS = new Set([
   "region",
   "city",
   "formalized",
+  "mainChallenges",
   "mainChallenge",
   "managementPerception",
   "availableTimeMinutes",
@@ -214,6 +215,7 @@ function validateProfile(
     value.mainChallenge,
     MAX_LONG_CONTEXT_LENGTH,
   );
+  const mainChallenges = validateStringArray(value.mainChallenges);
   const managementPerception = optionalText(
     value.managementPerception,
     MAX_LONG_CONTEXT_LENGTH,
@@ -229,6 +231,7 @@ function validateProfile(
       region,
       city,
       formalized,
+      mainChallenges,
       mainChallenge,
       managementPerception,
     ].includes(null) ||
@@ -263,6 +266,7 @@ function validateProfile(
     ...(region ? { region } : {}),
     ...(city ? { city } : {}),
     ...(formalized ? { formalized } : {}),
+    ...(mainChallenges?.length ? { mainChallenges } : {}),
     ...(mainChallenge ? { mainChallenge } : {}),
     ...(managementPerception ? { managementPerception } : {}),
     ...(availableTimeMinutes ? { availableTimeMinutes } : {}),

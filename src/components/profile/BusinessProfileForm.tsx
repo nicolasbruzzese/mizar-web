@@ -5,6 +5,7 @@ import { Check, RotateCcw, Save } from "lucide-react";
 
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
+import { MultiChoiceCard } from "@/components/onboarding/MultiChoiceCard";
 import { useDemo } from "@/context/DemoContext";
 import {
   ARGENTINA_COUNTRY,
@@ -18,6 +19,7 @@ import {
 } from "@/data/onboarding";
 import { cn } from "@/lib/utils";
 import type {
+  BusinessChallenge,
   BusinessProfile,
   BusinessStage,
   FormalizationStatus,
@@ -34,7 +36,7 @@ interface ProfileDraft {
   country: string;
   region: string;
   formalizationStatus: FormalizationStatus | "";
-  primaryChallenge: string;
+  mainChallenges: BusinessChallenge[];
 }
 
 type ProfileErrors = Partial<Record<keyof ProfileDraft, string>>;
@@ -49,7 +51,7 @@ function draftFromProfile(profile: BusinessProfile): ProfileDraft {
     country: ARGENTINA_COUNTRY,
     region: profile.region,
     formalizationStatus: profile.formalizationStatus,
-    primaryChallenge: profile.primaryChallenge,
+    mainChallenges: profile.mainChallenges,
   };
 }
 
@@ -119,8 +121,8 @@ export function BusinessProfileForm({ className }: { className?: string }) {
     if (!draft.formalizationStatus) {
       nextErrors.formalizationStatus = "Elegí el estado de formalización.";
     }
-    if (!draft.primaryChallenge) {
-      nextErrors.primaryChallenge = "Elegí la dificultad principal.";
+    if (!draft.mainChallenges.length) {
+      nextErrors.mainChallenges = "Elegí al menos una dificultad.";
     }
 
     setErrors(nextErrors);
@@ -157,7 +159,7 @@ export function BusinessProfileForm({ className }: { className?: string }) {
       region: draft.region,
       formalizationStatus: draft.formalizationStatus,
       formalized,
-      primaryChallenge: draft.primaryChallenge,
+      mainChallenges: draft.mainChallenges,
     });
     setSaved(true);
   }
@@ -376,33 +378,50 @@ export function BusinessProfileForm({ className }: { className?: string }) {
               </select>
             </ProfileField>
 
-            <ProfileField
-              id="primaryChallenge"
-              label="Dificultad principal"
-              error={errors.primaryChallenge}
-              className="sm:col-span-2"
+            <fieldset
+              id="mainChallenges"
+              tabIndex={-1}
+              aria-invalid={Boolean(errors.mainChallenges)}
+              aria-describedby={
+                errors.mainChallenges ? "mainChallenges-error" : undefined
+              }
+              className="rounded-2xl sm:col-span-2 focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-teal-600/25"
             >
-              <select
-                id="primaryChallenge"
-                name="primaryChallenge"
-                value={draft.primaryChallenge}
-                onChange={(event) => updateField("primaryChallenge", event.target.value)}
-                aria-invalid={Boolean(errors.primaryChallenge)}
-                aria-describedby={describedBy("primaryChallenge")}
-                className={cn(
-                  profileControlClasses,
-                  errors.primaryChallenge &&
-                    "border-danger focus:border-danger focus:ring-danger/15",
-                )}
-              >
-                <option value="">Elegí una opción</option>
+              <legend className="mb-2 text-sm font-semibold text-navy-900">
+                Principales dificultades
+              </legend>
+              <div className="grid gap-2.5 md:grid-cols-2">
                 {challengeOptions.map((option) => (
-                  <option key={option.value} value={option.value}>
-                    {optionLabel(option.label)}
-                  </option>
+                  <MultiChoiceCard
+                    key={option.value}
+                    value={option.value}
+                    label={option.label}
+                    description={option.description}
+                    selected={draft.mainChallenges.includes(option.value)}
+                    onChange={(value, selected) => {
+                      const challenge = value as BusinessChallenge;
+                      updateField(
+                        "mainChallenges",
+                        selected
+                          ? [...new Set([...draft.mainChallenges, challenge])]
+                          : draft.mainChallenges.filter(
+                              (item) => item !== challenge,
+                            ),
+                      );
+                    }}
+                  />
                 ))}
-              </select>
-            </ProfileField>
+              </div>
+              {errors.mainChallenges ? (
+                <p
+                  id="mainChallenges-error"
+                  role="alert"
+                  className="form-error mt-1.5 text-sm font-medium text-danger-dark"
+                >
+                  {errors.mainChallenges}
+                </p>
+              ) : null}
+            </fieldset>
           </div>
 
           <div className="border-t border-border bg-background/55 px-5 py-4 sm:px-6">

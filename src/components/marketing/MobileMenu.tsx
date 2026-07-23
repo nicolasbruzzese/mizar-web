@@ -4,12 +4,13 @@ import Link from "next/link";
 import { useEffect, useRef, type RefObject } from "react";
 import { ArrowRight } from "lucide-react";
 
-import { ButtonLink } from "@/components/ui/Button";
+import { Button } from "@/components/ui/Button";
 import { cn } from "@/lib/utils";
 
 interface MobileMenuProps {
   open: boolean;
   onClose: () => void;
+  onStart: () => void;
   triggerRef: RefObject<HTMLButtonElement | null>;
   id: string;
 }
@@ -20,7 +21,13 @@ const mobileLinks = [
   { href: "#para-quien", label: "Para quién es", number: "03" },
 ];
 
-export function MobileMenu({ open, onClose, triggerRef, id }: MobileMenuProps) {
+export function MobileMenu({
+  open,
+  onClose,
+  onStart,
+  triggerRef,
+  id,
+}: MobileMenuProps) {
   const panelRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -128,14 +135,14 @@ export function MobileMenu({ open, onClose, triggerRef, id }: MobileMenuProps) {
           ))}
         </nav>
         <div className="mt-5 grid gap-3 border-t border-border pt-5">
-          <ButtonLink
-            href="/registro"
+          <Button
+            type="button"
             className="w-full"
             trailingIcon={<ArrowRight aria-hidden="true" size={17} />}
-            onClick={onClose}
+            onClick={onStart}
           >
             Empezar
-          </ButtonLink>
+          </Button>
         </div>
       </div>
     </div>

@@ -1,4 +1,4 @@
-import { Flame } from "lucide-react";
+import { StreakBadge } from "@/components/dashboard/StreakBadge";
 
 interface TodayHeaderProps {
   name: string;
@@ -16,10 +16,7 @@ export function TodayHeader({ name }: TodayHeaderProps) {
         </h1>
       </div>
 
-      <div className="inline-flex w-fit items-center gap-2 rounded-full border border-warning/25 bg-warning-soft px-3.5 py-2 text-sm font-semibold text-warning-dark">
-        <Flame aria-hidden="true" size={17} />
-        <span>Racha de 5 días</span>
-      </div>
+      <StreakBadge />
     </header>
   );
 }

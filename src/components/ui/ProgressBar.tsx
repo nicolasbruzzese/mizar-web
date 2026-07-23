@@ -5,6 +5,7 @@ export interface ProgressBarProps {
   label?: string;
   ariaLabel?: string;
   showValue?: boolean;
+  size?: "default" | "thin";
   className?: string;
 }
 
@@ -13,6 +14,7 @@ export function ProgressBar({
   label,
   ariaLabel,
   showValue = false,
+  size = "default",
   className,
 }: ProgressBarProps) {
   const normalizedValue = Math.min(100, Math.max(0, value));
@@ -30,7 +32,10 @@ export function ProgressBar({
         </div>
       )}
       <div
-        className="h-2.5 overflow-hidden rounded-full bg-teal-100"
+        className={cn(
+          "overflow-hidden rounded-full bg-teal-100",
+          size === "thin" ? "h-1" : "h-2.5",
+        )}
         role="progressbar"
         aria-label={ariaLabel ?? label ?? "Progreso"}
         aria-valuemin={0}

@@ -1,48 +1,40 @@
-import { ArrowDown, ArrowRight, Sparkles } from "lucide-react";
+import Link from "next/link";
+import { ArrowDown, Sparkles } from "lucide-react";
 
-import { ProductPreview } from "@/components/marketing/ProductPreview";
-import { ButtonLink } from "@/components/ui/Button";
+import { BusinessNameHeroForm } from "@/components/marketing/BusinessNameHeroForm";
+import { HeroBackground } from "@/components/marketing/HeroBackground";
 
 export function HeroSection() {
   return (
-    <section className="relative overflow-hidden bg-surface py-10 sm:py-16 lg:py-14 xl:py-16">
-      <div
-        className="absolute -right-40 top-10 -z-0 size-[420px] rounded-full bg-teal-50 blur-3xl"
-        aria-hidden="true"
-      />
-      <div className="container-landing relative z-10 grid min-w-0 items-center gap-10 px-5 sm:px-6 lg:grid-cols-[1.02fr_0.98fr] lg:gap-14 lg:px-8 xl:gap-16">
-        <div className="min-w-0 max-w-2xl">
-          <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-teal-500/25 bg-teal-50 px-3 py-1.5 text-xs font-bold text-teal-700">
+    <section className="relative isolate overflow-hidden bg-surface">
+      <HeroBackground />
+      <div className="container-landing relative z-10 flex min-w-0 items-center justify-center px-5 py-12 sm:px-6 sm:py-16 lg:min-h-[calc(100svh-72px)] lg:px-8 lg:py-14">
+        <div className="w-full max-w-[940px] min-w-0 text-center">
+          <div className="mb-5 inline-flex max-w-full items-center justify-center gap-2 rounded-full border border-teal-500/25 bg-teal-50 px-3 py-1.5 text-xs font-bold text-teal-700 sm:text-sm">
             <Sparkles aria-hidden="true" size={15} /> Tu negocio. Tu guía. Tu próximo paso.
           </div>
-          <h1 className="text-balance font-heading text-[2.4rem] font-semibold leading-[1.08] tracking-[-0.035em] text-navy-950 sm:text-5xl lg:text-[3.45rem]">
-            Dejá de apagar incendios. Empezá a decidir con claridad.
+          <h1 className="mx-auto max-w-[820px] text-balance font-heading text-[2.4rem] font-semibold leading-[1.08] tracking-[-0.035em] text-navy-950 sm:text-5xl lg:text-[3.65rem]">
+            Haz crecer tu negocio,
+            <br className="hidden sm:block" /> un paso a la vez.
           </h1>
-          <p className="mt-5 max-w-xl text-pretty text-lg leading-8 text-text-secondary sm:mt-6 sm:text-xl">
-            Mizar conoce tu negocio y te marca un próximo paso claro cada día: qué aprender, qué hacer y qué riesgo atender.
+
+          <BusinessNameHeroForm />
+
+          <p className="mx-auto mt-1 max-w-xl text-sm leading-6 text-text-secondary">
+            No necesitás tener todo resuelto. Empezá con tu negocio tal como está hoy.
           </p>
-          <div className="mt-7 flex flex-col gap-3 sm:mt-8 sm:flex-row">
-            <ButtonLink
-              href="/registro"
-              size="lg"
-              className="w-full sm:w-auto"
-              trailingIcon={<ArrowRight aria-hidden="true" size={18} />}
-            >
-              Empezar con Mizar
-            </ButtonLink>
-            <ButtonLink
-              href="#como-funciona"
-              size="lg"
-              variant="outline"
-              className="w-full sm:w-auto"
-              trailingIcon={<ArrowDown aria-hidden="true" size={18} />}
-            >
-              Ver cómo funciona
-            </ButtonLink>
-          </div>
-          <p className="mt-4 text-sm text-text-secondary sm:mt-5">Empezá con tu negocio tal como está hoy.</p>
+          <Link
+            href="#como-funciona"
+            className="group mx-auto mt-3 inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-3 py-2 text-sm font-semibold text-navy-900 transition-colors duration-200 hover:text-teal-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-600 focus-visible:ring-offset-2 focus-visible:ring-offset-surface"
+          >
+            Ver cómo funciona
+            <ArrowDown
+              aria-hidden="true"
+              size={17}
+              className="transition-transform duration-200 ease-out group-hover:translate-y-[3px] motion-reduce:transform-none"
+            />
+          </Link>
         </div>
-        <ProductPreview />
       </div>
     </section>
   );

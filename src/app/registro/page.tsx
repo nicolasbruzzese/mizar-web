@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 
-import { RegistrationForm } from "@/components/registration/RegistrationForm";
+import { RegistrationFlow } from "@/components/registration/RegistrationFlow";
 
 export const metadata: Metadata = {
   title: "Registro | Mizar",
@@ -8,5 +8,5 @@ export const metadata: Metadata = {
 };
 
 export default function RegistrationPage() {
-  return <RegistrationForm />;
+  return <RegistrationFlow />;
 }
