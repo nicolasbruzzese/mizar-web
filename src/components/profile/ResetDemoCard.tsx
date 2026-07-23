@@ -1,8 +1,10 @@
 "use client";
 
 import { useRouter } from "next/navigation";
+import { useCallback, useState } from "react";
 import { RotateCcw } from "lucide-react";
 
+import { ResetConfirmation } from "@/components/demo/ResetConfirmation";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { useDemo } from "@/context/DemoContext";
@@ -11,13 +13,10 @@ import { cn } from "@/lib/utils";
 export function ResetDemoCard({ className }: { className?: string }) {
   const router = useRouter();
   const { resetDemo } = useDemo();
+  const [confirming, setConfirming] = useState(false);
+  const cancelReset = useCallback(() => setConfirming(false), []);
 
   function handleReset() {
-    const confirmed = window.confirm(
-      "Esto borra los cambios y el progreso de esta sesión. ¿Querés reiniciar la demo?",
-    );
-    if (!confirmed) return;
-
     resetDemo();
     router.replace("/");
   }
@@ -31,13 +30,23 @@ export function ResetDemoCard({ className }: { className?: string }) {
         <p id="reset-demo-description" className="mt-2 text-sm leading-6 text-text-secondary">
           Volvé al perfil inicial de Lucía y borrá el progreso hecho durante esta sesión.
         </p>
+        {confirming ? (
+          <ResetConfirmation
+            message="Se borrarán los cambios y el progreso de esta sesión."
+            onCancel={cancelReset}
+            onConfirm={handleReset}
+            returnFocusId="profile-reset-demo-trigger"
+          />
+        ) : null}
         <Button
+          id="profile-reset-demo-trigger"
           type="button"
           variant="danger"
           leadingIcon={<RotateCcw aria-hidden="true" size={17} />}
           aria-describedby="reset-demo-description"
-          onClick={handleReset}
+          onClick={() => setConfirming(true)}
           className="mt-4 w-full"
+          hidden={confirming}
         >
           Reiniciar demo
         </Button>

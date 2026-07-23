@@ -17,6 +17,7 @@ import {
 } from "lucide-react";
 
 import { DemoStatus } from "@/components/demo/DemoStatus";
+import { ResetConfirmation } from "@/components/demo/ResetConfirmation";
 import { Badge } from "@/components/ui/Badge";
 import { Button, ButtonLink } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
@@ -74,6 +75,7 @@ export function DemoControl() {
     mentorMessages,
     resetDemo,
   } = useDemo();
+  const [resetConfirmationOpen, setResetConfirmationOpen] = useState(false);
   const [resetConfirmed, setResetConfirmed] = useState(false);
 
   function startFullJourney() {
@@ -82,12 +84,8 @@ export function DemoControl() {
   }
 
   function handleReset() {
-    const confirmed = window.confirm(
-      "Esto restablece los datos de Lucía y borra el progreso de esta sesión. ¿Querés reiniciar la demo?",
-    );
-    if (!confirmed) return;
-
     resetDemo();
+    setResetConfirmationOpen(false);
     setResetConfirmed(true);
     window.requestAnimationFrame(() => {
       document.getElementById("demo-reset-status")?.focus();
@@ -156,6 +154,7 @@ export function DemoControl() {
                   </p>
                 </div>
                 <Button
+                  id="demo-reset-trigger"
                   type="button"
                   size="lg"
                   onClick={startFullJourney}
@@ -220,13 +219,25 @@ export function DemoControl() {
                 <Button
                   type="button"
                   variant="danger"
-                  onClick={handleReset}
+                  onClick={() => {
+                    setResetConfirmed(false);
+                    setResetConfirmationOpen(true);
+                  }}
                   leadingIcon={<RotateCcw aria-hidden="true" size={17} />}
                   className="w-full sm:w-auto"
+                  hidden={resetConfirmationOpen}
                 >
                   Reiniciar demo
                 </Button>
               </div>
+              {resetConfirmationOpen ? (
+                <ResetConfirmation
+                  message="Se borrarán las respuestas y el progreso de esta sesión."
+                  onCancel={() => setResetConfirmationOpen(false)}
+                  onConfirm={handleReset}
+                  returnFocusId="demo-reset-trigger"
+                />
+              ) : null}
               <div className="min-h-6" aria-live="polite">
                 {resetConfirmed ? (
                   <p

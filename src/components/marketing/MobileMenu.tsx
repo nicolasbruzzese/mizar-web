@@ -15,9 +15,9 @@ interface MobileMenuProps {
 }
 
 const mobileLinks = [
-  { href: "#como-funciona", label: "Cómo funciona" },
-  { href: "#que-te-ofrece", label: "Qué te ofrece" },
-  { href: "#para-quien", label: "Para quién es" },
+  { href: "#como-funciona", label: "Cómo funciona", number: "01" },
+  { href: "#que-te-ofrece", label: "Qué te ofrece", number: "02" },
+  { href: "#para-quien", label: "Para quién es", number: "03" },
 ];
 
 export function MobileMenu({ open, onClose, triggerRef, id }: MobileMenuProps) {
@@ -87,11 +87,23 @@ export function MobileMenu({ open, onClose, triggerRef, id }: MobileMenuProps) {
         aria-modal="true"
         aria-label="Navegación principal"
         className={cn(
-          "relative ml-auto flex h-full w-[min(88vw,360px)] flex-col border-l border-border bg-surface p-6 shadow-2xl transition-transform duration-200 ease-out",
+          "relative ml-auto max-h-full w-[min(90vw,360px)] overflow-y-auto rounded-bl-[28px] border-b border-l border-border bg-surface p-5 shadow-[0_20px_60px_rgba(6,21,46,0.2)] transition-transform duration-200 ease-out sm:p-6",
           open ? "translate-x-0" : "translate-x-full",
         )}
       >
-        <nav aria-label="Navegación móvil" className="flex flex-col gap-1">
+        <div className="mb-4 rounded-2xl border border-teal-600/15 bg-teal-50 p-4">
+          <p className="text-xs font-bold uppercase tracking-[0.16em] text-teal-700">
+            Menú principal
+          </p>
+          <p className="mt-1.5 font-heading text-lg font-semibold text-navy-950">
+            Explorá Mizar
+          </p>
+          <p className="mt-1 text-sm leading-5 text-text-secondary">
+            Conocé la propuesta y elegí por dónde seguir.
+          </p>
+        </div>
+
+        <nav aria-label="Navegación móvil" className="flex flex-col gap-2">
           {mobileLinks.map((link) => (
             <Link
               key={link.href}
@@ -100,13 +112,19 @@ export function MobileMenu({ open, onClose, triggerRef, id }: MobileMenuProps) {
                 onClose();
                 triggerRef.current?.focus();
               }}
-              className="rounded-xl px-4 py-3 text-base font-semibold text-navy-900 transition-colors hover:bg-teal-50 hover:text-teal-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-600"
+              className="group flex min-h-14 items-center gap-3 rounded-2xl border border-border bg-surface px-3.5 py-3 text-base font-semibold text-navy-900 transition-[border-color,background-color,color,transform] duration-200 hover:translate-x-0.5 hover:border-teal-600/35 hover:bg-teal-50 hover:text-teal-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-600 motion-reduce:transform-none"
             >
-              {link.label}
+              <span
+                aria-hidden="true"
+                className="flex size-8 shrink-0 items-center justify-center rounded-xl bg-background text-xs font-bold text-teal-700 ring-1 ring-inset ring-border transition-colors group-hover:bg-surface"
+              >
+                {link.number}
+              </span>
+              <span>{link.label}</span>
             </Link>
           ))}
         </nav>
-        <div className="mt-auto grid gap-3 border-t border-border pt-6">
+        <div className="mt-5 grid gap-3 border-t border-border pt-5">
           <ButtonLink
             href="/registro"
             className="w-full"
