@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type ComponentType } from "react";
 import {
+  AlertTriangle,
   ArrowLeft,
   BookOpen,
   ClipboardCheck,
@@ -125,15 +126,15 @@ export function DemoControl() {
 
   return (
     <main className="min-h-svh bg-background">
-      <header className="border-b border-border bg-surface">
+      <header className="border-b border-white/10 bg-navy-950">
         <div className="container-system flex min-h-18 items-center justify-between gap-4 px-5 py-3 sm:px-6 lg:px-8">
           <Link
             href="/"
             aria-label="Mizar, volver a la landing"
-            className="shrink-0 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-600 focus-visible:ring-offset-3"
+            className="shrink-0 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500 focus-visible:ring-offset-4 focus-visible:ring-offset-navy-950"
           >
             <Image
-              src="/brand/mizar-logo.png.png"
+              src="/brand/mizar-logo-white.png.png"
               alt="Mizar"
               width={1583}
               height={489}
@@ -146,6 +147,7 @@ export function DemoControl() {
             variant="ghost"
             size="sm"
             leadingIcon={<ArrowLeft aria-hidden="true" size={16} />}
+            className="text-white/75 hover:bg-white/10 hover:text-white focus-visible:ring-teal-500 focus-visible:ring-offset-navy-950"
           >
             Volver a la landing
           </ButtonLink>
@@ -212,12 +214,20 @@ export function DemoControl() {
                   const Icon = destination.icon;
                   return (
                     <Card key={destination.href} className="min-w-0 p-4 sm:p-5">
-                      <span
-                        aria-hidden="true"
-                        className="flex size-10 items-center justify-center rounded-xl bg-teal-50 text-teal-700 ring-1 ring-inset ring-teal-600/15"
-                      >
-                        <Icon className="size-5" />
-                      </span>
+                      <div className="flex items-start justify-between gap-2">
+                        <span
+                          aria-hidden="true"
+                          className="flex size-10 items-center justify-center rounded-xl bg-teal-50 text-teal-700 ring-1 ring-inset ring-teal-600/15"
+                        >
+                          <Icon className="size-5" />
+                        </span>
+                        <span
+                          aria-hidden="true"
+                          className="mt-1 shrink-0 rounded-md bg-background px-2 py-1 font-mono text-[11px] leading-none text-text-secondary ring-1 ring-inset ring-border"
+                        >
+                          {destination.href}
+                        </span>
+                      </div>
                       <h3 className="mt-3 font-heading text-base font-bold leading-6 text-navy-950">
                         {destination.label}
                       </h3>
@@ -242,7 +252,10 @@ export function DemoControl() {
             <Card className="min-w-0 border-danger/25 p-5 shadow-none sm:p-6">
               <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                 <div>
-                  <h2 className="font-heading text-lg font-bold text-navy-950">Restablecer la sesión</h2>
+                  <h2 className="flex items-center gap-2 font-heading text-lg font-bold text-navy-950">
+                    <AlertTriangle aria-hidden="true" size={18} className="shrink-0 text-danger-dark" />
+                    Restablecer la sesión
+                  </h2>
                   <p className="mt-1.5 text-sm leading-6 text-text-secondary">
                     Borra respuestas y progreso de la sesión, y recupera el
                     perfil inicial de demostración.

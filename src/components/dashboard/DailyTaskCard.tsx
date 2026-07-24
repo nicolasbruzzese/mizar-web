@@ -1,4 +1,3 @@
-import Link from "next/link";
 import type { ReactNode } from "react";
 import {
   BellRing,
@@ -9,7 +8,7 @@ import {
 } from "lucide-react";
 
 import { Badge } from "@/components/ui/Badge";
-import { Button } from "@/components/ui/Button";
+import { Button, ButtonLink } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { cn } from "@/lib/utils";
 
@@ -78,8 +77,8 @@ export function DailyTaskCard({
         "today-enter relative overflow-hidden transition-[border-color,background-color,box-shadow] duration-[240ms]",
         highlighted &&
           !completed &&
-          "border-teal-600/45 shadow-[0_12px_32px_rgba(0,158,155,0.12)]",
-        completed && "border-teal-600/35 bg-teal-50/65 shadow-[0_8px_24px_rgba(0,158,155,0.08)]",
+          "border-teal-600/45 shadow-[0_6px_20px_rgba(0,158,155,0.11)]",
+        completed && "border-teal-600/35 bg-teal-50/65",
         className,
       )}
     >
@@ -94,7 +93,7 @@ export function DailyTaskCard({
           <span
             aria-hidden="true"
             className={cn(
-              "flex size-11 shrink-0 items-center justify-center rounded-2xl ring-1 ring-inset",
+              "flex size-11 shrink-0 items-center justify-center rounded-xl ring-1 ring-inset",
               style.iconClass,
             )}
           >
@@ -130,12 +129,9 @@ export function DailyTaskCard({
           )}
         >
           {href ? (
-            <Link
-              href={href}
-              className="inline-flex min-h-11 items-center justify-center rounded-xl bg-teal-700 px-5 text-sm font-semibold text-white shadow-[0_4px_12px_rgba(0,127,124,0.22)] transition-[background-color,box-shadow,transform] duration-200 hover:-translate-y-0.5 hover:bg-teal-800 hover:shadow-[0_8px_20px_rgba(0,127,124,0.28)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 focus-visible:ring-offset-2 active:scale-[0.98] motion-reduce:transform-none"
-            >
+            <ButtonLink href={href} className="min-h-11">
               {hrefLabel}
-            </Link>
+            </ButtonLink>
           ) : null}
 
           {onToggleDetail ? (

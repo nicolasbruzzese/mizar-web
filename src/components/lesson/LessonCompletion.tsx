@@ -71,7 +71,7 @@ export function LessonCompletion({
   }
 
   return (
-    <div className="rounded-2xl border border-border bg-surface p-5 shadow-[0_8px_30px_rgba(6,21,46,0.06)] sm:p-6">
+    <Card className="p-5 sm:p-6">
       <p className="text-sm leading-6 text-text-secondary">
         Cuando termines de leer, marcá la lección para actualizar tu recorrido.
       </p>
@@ -84,6 +84,6 @@ export function LessonCompletion({
       >
         Marcar como completada
       </Button>
-    </div>
+    </Card>
   );
 }

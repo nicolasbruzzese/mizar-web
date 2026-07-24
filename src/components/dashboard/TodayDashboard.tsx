@@ -105,7 +105,7 @@ export function TodayDashboard() {
             ) : null}
           </div>
 
-          <div className="mt-1 space-y-4">
+          <div className="mt-1 space-y-5">
             <DailyTaskCard
               kind="learn"
               title="Cómo leer tu flujo de caja"

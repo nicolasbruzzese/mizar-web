@@ -38,7 +38,7 @@ export function ProblemSection() {
             const Icon = problem.icon;
             return (
               <Reveal key={problem.title} delay={index * 80} className="h-full">
-                <Card className="h-full shadow-[0_8px_24px_rgba(6,21,46,0.045)]">
+                <Card className="h-full">
                   <CardContent className="pt-5 sm:pt-6">
                     <div className="mb-5 flex size-11 items-center justify-center rounded-xl bg-navy-800/8 text-navy-800">
                       <Icon aria-hidden="true" size={21} />

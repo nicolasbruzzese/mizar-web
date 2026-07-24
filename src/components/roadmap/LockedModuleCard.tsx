@@ -15,7 +15,7 @@ export function LockedModuleCard({ title, icon: Icon }: LockedModuleCardProps) {
       aria-label={`${title}, próximamente`}
     >
       <span
-        className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-background text-text-secondary"
+        className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-teal-50/70 text-teal-700/55"
         aria-hidden="true"
       >
         <Icon className="size-5" />
@@ -26,7 +26,7 @@ export function LockedModuleCard({ title, icon: Icon }: LockedModuleCardProps) {
           Próximamente
         </Badge>
       </div>
-      <Lock className="size-4 shrink-0 text-text-secondary/70" aria-hidden="true" />
+      <Lock className="size-4 shrink-0 text-teal-700/40" aria-hidden="true" />
     </article>
   );
 }

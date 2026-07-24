@@ -88,7 +88,7 @@ export function OnboardingShell({
           <div className="w-full max-w-[760px]">{children}</div>
         </div>
 
-        <footer className="sticky bottom-0 z-30 border-t border-border/80 bg-background/95 px-5 py-3 backdrop-blur-md sm:px-8 sm:py-4 lg:px-10 xl:px-14">
+        <footer className="sticky bottom-0 z-30 border-t border-border/80 bg-background/95 px-5 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 backdrop-blur-md sm:px-8 sm:pb-[max(1rem,env(safe-area-inset-bottom))] sm:pt-4 lg:px-10 xl:px-14">
           <div className="mx-auto flex w-full max-w-[760px] items-center justify-between gap-4">
             {controls}
             <p className="hidden text-xs font-medium text-text-secondary md:block">

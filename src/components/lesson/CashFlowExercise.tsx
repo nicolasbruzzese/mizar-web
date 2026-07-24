@@ -48,7 +48,7 @@ function AmountField({ id, label, value, icon: Icon, onChange }: AmountFieldProp
           value={value}
           onChange={(event) => onChange(event.target.value.replace(/[^\d.,]/g, ""))}
           placeholder="0"
-          className="h-14 w-full rounded-2xl border border-border bg-surface pl-14 pr-4 text-base font-semibold tabular-nums text-navy-950 outline-none transition-[border-color,box-shadow] duration-200 placeholder:text-text-secondary/60 focus:border-teal-600 focus:ring-3 focus:ring-teal-600/15"
+          className="h-14 w-full rounded-2xl border border-border bg-surface pl-14 pr-4 text-base font-semibold tabular-nums text-navy-950 shadow-[0_3px_12px_rgba(6,21,46,0.035)] outline-none transition-[border-color,box-shadow] duration-200 placeholder:text-text-secondary/60 focus:border-teal-600 focus:ring-3 focus:ring-teal-600/15"
         />
       </div>
     </div>

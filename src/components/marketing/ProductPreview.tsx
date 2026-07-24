@@ -29,9 +29,9 @@ const dailyItems = [
 
 export function ProductPreview() {
   return (
-    <div className="relative mx-auto w-full min-w-0 max-w-[560px] lg:mx-0">
+    <div className="relative mx-auto w-full min-w-0 max-w-140 lg:mx-0">
       <div className="absolute -inset-4 -z-10 rounded-[36px] bg-teal-100/50 blur-2xl" aria-hidden="true" />
-      <div className="w-full min-w-0 overflow-hidden rounded-[26px] border border-navy-900/10 bg-background shadow-[0_26px_70px_rgba(6,21,46,0.16)]">
+      <div className="w-full min-w-0 overflow-hidden rounded-[28px] border border-navy-900/10 bg-background shadow-[0_26px_70px_rgba(6,21,46,0.16)]">
         <div className="flex items-center justify-between border-b border-border bg-surface px-4 py-3 sm:px-6 sm:py-4">
           <div>
             <p className="text-xs text-text-secondary">Buen día 👋</p>

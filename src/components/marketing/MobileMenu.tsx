@@ -97,7 +97,7 @@ export function MobileMenu({
         aria-modal="true"
         aria-label="Navegación principal"
         className={cn(
-          "relative ml-auto max-h-full w-[min(90vw,360px)] transform-gpu overflow-y-auto overscroll-contain rounded-bl-[28px] border-b border-l border-border bg-surface p-5 shadow-[0_16px_40px_rgba(6,21,46,0.18)] transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] [backface-visibility:hidden] [will-change:transform] motion-reduce:transition-none sm:p-6",
+          "relative ml-auto max-h-full w-[min(90vw,360px)] transform-gpu overflow-y-auto overscroll-contain rounded-bl-2xl border-b border-l border-border bg-surface p-5 shadow-[0_16px_40px_rgba(6,21,46,0.18)] transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] [backface-visibility:hidden] [will-change:transform] motion-reduce:transition-none sm:p-6",
           open ? "translate-x-0" : "translate-x-full",
         )}
       >

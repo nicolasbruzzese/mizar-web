@@ -27,7 +27,7 @@ export function RoadmapModule({ lessons }: RoadmapModuleProps) {
         </div>
       </div>
 
-      <ol className="divide-y divide-border">
+      <ol>
         {lessons.map((lesson) => (
           <LessonRow key={lesson.number} {...lesson} />
         ))}

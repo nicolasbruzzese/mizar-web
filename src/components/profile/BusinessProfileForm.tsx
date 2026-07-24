@@ -385,7 +385,7 @@ export function BusinessProfileForm({ className }: { className?: string }) {
               aria-describedby={
                 errors.mainChallenges ? "mainChallenges-error" : undefined
               }
-              className="rounded-2xl sm:col-span-2 focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-teal-600/25"
+              className="rounded-2xl sm:col-span-2 focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-teal-600/25 focus-visible:ring-offset-2"
             >
               <legend className="mb-2 text-sm font-semibold text-navy-900">
                 Principales dificultades

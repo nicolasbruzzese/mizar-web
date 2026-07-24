@@ -12,7 +12,7 @@ export function Card({ className, interactive = false, ...props }: CardProps) {
       className={cn(
         "rounded-2xl border border-border bg-surface shadow-[0_8px_30px_rgba(6,21,46,0.06)]",
         interactive &&
-          "transition-[border-color,box-shadow,transform] duration-[240ms] ease-out hover:-translate-y-[3px] hover:border-teal-600/35 hover:shadow-[0_14px_36px_rgba(6,21,46,0.1)] focus-within:border-teal-600/40 motion-reduce:transform-none",
+          "transition-[border-color,box-shadow,transform] duration-[240ms] ease-out hover:-translate-y-[3px] hover:border-teal-600/35 hover:shadow-[0_14px_36px_rgba(6,21,46,0.1)] focus-within:border-teal-600/40 focus-within:ring-3 focus-within:ring-teal-600/25 focus-within:ring-offset-2 motion-reduce:transform-none",
         className,
       )}
       {...props}

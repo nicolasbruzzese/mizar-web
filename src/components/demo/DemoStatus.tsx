@@ -92,7 +92,7 @@ export function DemoStatus({
             </span>
             <div className="min-w-0">
               <p className="text-sm font-semibold text-navy-950">{item.label}</p>
-              <p className="mt-0.5 text-sm leading-5 text-text-secondary">{item.detail}</p>
+              <p className="mt-0.5 text-sm leading-5 tabular-nums text-text-secondary">{item.detail}</p>
             </div>
           </li>
         ))}

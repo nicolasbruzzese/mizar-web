@@ -2,6 +2,7 @@ import { Bot, Clock3, Cpu, ListChecks, ShieldCheck } from "lucide-react";
 
 import { Badge } from "@/components/ui/Badge";
 import { Card } from "@/components/ui/Card";
+import { cn } from "@/lib/utils";
 import type {
   MentorDiagnostics,
   MentorFallbackReason,
@@ -28,6 +29,20 @@ function configurationLabel(diagnostics: MentorDiagnostics) {
   return diagnostics.configured ? "IA configurada" : "IA sin configurar";
 }
 
+function configurationStatusClass(diagnostics: MentorDiagnostics) {
+  if (diagnostics.enabled === null || diagnostics.configured === null) {
+    return "bg-text-secondary/40";
+  }
+  if (!diagnostics.enabled || !diagnostics.configured) return "bg-warning";
+  return "bg-teal-600";
+}
+
+function lastSourceStatusClass(diagnostics: MentorDiagnostics) {
+  if (diagnostics.lastSource === "ai") return "bg-teal-600";
+  if (diagnostics.lastSource === "fallback") return "bg-warning";
+  return "bg-text-secondary/40";
+}
+
 export function MentorDiagnosticsCard({
   diagnostics,
 }: {
@@ -51,7 +66,11 @@ export function MentorDiagnosticsCard({
           />
           <div>
             <dt className="font-semibold text-navy-950">Configuración</dt>
-            <dd className="mt-0.5 text-text-secondary">
+            <dd className="mt-0.5 flex items-center gap-1.5 text-text-secondary">
+              <span
+                aria-hidden="true"
+                className={cn("size-1.5 shrink-0 rounded-full", configurationStatusClass(diagnostics))}
+              />
               {configurationLabel(diagnostics)}
             </dd>
           </div>
@@ -63,7 +82,7 @@ export function MentorDiagnosticsCard({
           />
           <div className="min-w-0">
             <dt className="font-semibold text-navy-950">Modelo</dt>
-            <dd className="mt-0.5 break-words text-text-secondary">
+            <dd className="mt-0.5 break-words font-mono text-text-secondary">
               {diagnostics.model ?? "No informado"}
             </dd>
           </div>
@@ -75,7 +94,11 @@ export function MentorDiagnosticsCard({
           />
           <div>
             <dt className="font-semibold text-navy-950">Última fuente</dt>
-            <dd className="mt-0.5 text-text-secondary">
+            <dd className="mt-0.5 flex items-center gap-1.5 text-text-secondary">
+              <span
+                aria-hidden="true"
+                className={cn("size-1.5 shrink-0 rounded-full", lastSourceStatusClass(diagnostics))}
+              />
               {diagnostics.lastSource === "ai"
                 ? "IA"
                 : diagnostics.lastSource === "fallback"
@@ -91,7 +114,7 @@ export function MentorDiagnosticsCard({
           />
           <div>
             <dt className="font-semibold text-navy-950">Duración</dt>
-            <dd className="mt-0.5 text-text-secondary">
+            <dd className="mt-0.5 font-mono tabular-nums text-text-secondary">
               {diagnostics.durationMs === undefined
                 ? "Sin datos"
                 : `${Math.round(diagnostics.durationMs)} ms`}
@@ -124,11 +147,11 @@ export function MentorDiagnosticsCard({
           <div className="min-w-0">
             <p className="font-semibold text-navy-950">Contenido seleccionado</p>
             {diagnostics.selectedTopics?.length ? (
-              <p className="mt-1 break-words leading-5 text-text-secondary">
+              <p className="mt-1 break-words font-mono leading-5 text-text-secondary">
                 Temas: {diagnostics.selectedTopics.join(" · ")}
               </p>
             ) : null}
-            <p className="mt-1 break-words leading-5 text-text-secondary">
+            <p className="mt-1 break-words font-mono leading-5 text-text-secondary">
               Fragmentos: {diagnostics.selectedFragmentIds.join(" · ")}
             </p>
           </div>

@@ -19,7 +19,7 @@ export function CashFlowSummary({
       className={cn(
         "today-enter relative overflow-hidden p-5",
         light
-          ? "today-delay-5 rounded-2xl border border-border bg-surface text-navy-950 shadow-[0_8px_30px_rgba(6,21,46,0.06)]"
+          ? "rounded-2xl border border-border bg-surface text-navy-950 shadow-[0_8px_30px_rgba(6,21,46,0.06)] [animation-delay:390ms]"
           : "today-delay-1 rounded-3xl bg-navy-900 text-white shadow-[0_16px_40px_rgba(6,21,46,0.16)]",
         !compact && "sm:p-6",
       )}

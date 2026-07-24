@@ -27,7 +27,10 @@ export function ProfileScreen() {
         <BusinessProfileForm className="xl:col-start-1 xl:row-start-1" />
         <CommunicationPreferencesCard className="xl:col-start-1 xl:row-start-2" />
         <ProfileProgressCard className="xl:col-start-2 xl:row-start-2" />
-        <ResetDemoCard className="xl:col-start-2 xl:row-start-3" />
+      </div>
+
+      <div className="border-t border-border pt-6 sm:pt-8">
+        <ResetDemoCard />
       </div>
     </PageContainer>
   );

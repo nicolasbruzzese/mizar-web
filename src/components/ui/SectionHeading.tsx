@@ -30,7 +30,7 @@ export function SectionHeading({
     >
       <div className="max-w-2xl">
         {eyebrow && (
-          <p className="mb-2 text-xs font-bold uppercase tracking-[0.18em] text-teal-700">
+          <p className="mb-2 text-xs font-bold uppercase tracking-[0.16em] text-teal-700">
             {eyebrow}
           </p>
         )}

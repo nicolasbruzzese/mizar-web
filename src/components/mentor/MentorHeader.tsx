@@ -13,10 +13,10 @@ export function MentorHeader({ businessName, location }: MentorHeaderProps) {
       <div className="flex items-center justify-between gap-4">
         <div className="flex min-w-0 items-center gap-3">
           <span
-            className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-navy-950 text-teal-500"
+            className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-navy-900 text-teal-500"
             aria-hidden="true"
           >
-            <MessageCircle className="size-5" />
+            <Sparkles className="size-5" />
           </span>
           <div className="min-w-0">
             <h1 className="truncate font-heading text-xl font-bold text-navy-950">
@@ -34,8 +34,8 @@ export function MentorHeader({ businessName, location }: MentorHeaderProps) {
         </Badge>
       </div>
 
-      <div className="mt-3 flex items-start gap-2 rounded-xl bg-teal-50 px-3 py-2 text-xs leading-5 text-teal-800 sm:text-sm">
-        <Sparkles className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+      <div className="mt-3 hidden items-start gap-2 rounded-xl bg-teal-50 px-3 py-2 text-xs leading-5 text-teal-800 sm:flex sm:text-sm">
+        <MessageCircle className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
         <p>Conoce tu recorrido de Finanzas y el contexto de esta demostración.</p>
       </div>
     </header>

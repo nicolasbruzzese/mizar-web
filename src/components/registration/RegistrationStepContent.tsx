@@ -399,8 +399,6 @@ export function RegistrationStepContent({
         onChange={(tone: CommunicationTone) =>
           onFieldChange("communicationTone", tone)
         }
-        showExamples={false}
-        compact
       />
       {errors.communicationTone ? (
         <p

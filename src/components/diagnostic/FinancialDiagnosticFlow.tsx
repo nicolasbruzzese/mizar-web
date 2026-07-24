@@ -277,8 +277,8 @@ export function FinancialDiagnosticFlow() {
 
           <div className="flex flex-1 items-start py-5 sm:py-10 lg:items-center">
             <div className="w-full">
-              <div className="mb-4 flex items-center gap-2 text-sm font-semibold text-teal-700 sm:mb-5">
-                <ClipboardCheck className="size-4" aria-hidden="true" />
+              <div className="mb-4 flex items-center gap-2 text-xs font-bold uppercase tracking-[0.16em] text-teal-700 sm:mb-5">
+                <ClipboardCheck className="size-3.5" aria-hidden="true" />
                 Diagnóstico educativo · Finanzas
               </div>
 
@@ -289,7 +289,7 @@ export function FinancialDiagnosticFlow() {
                       <h1
                         id="diagnostic-question-title"
                         tabIndex={-1}
-                        className="text-balance font-heading text-[1.625rem] font-semibold leading-[1.18] tracking-tight text-navy-950 outline-none sm:text-4xl"
+                        className="text-balance font-heading text-[1.75rem] font-semibold leading-[1.18] tracking-tight text-navy-950 outline-none sm:text-4xl"
                       >
                         {currentQuestion.prompt}
                       </h1>
@@ -312,7 +312,7 @@ export function FinancialDiagnosticFlow() {
                       <h1
                         id="diagnostic-question-title"
                         tabIndex={-1}
-                        className="text-balance font-heading text-[1.625rem] font-semibold leading-[1.18] tracking-tight text-navy-950 outline-none sm:text-4xl"
+                        className="text-balance font-heading text-[1.75rem] font-semibold leading-[1.18] tracking-tight text-navy-950 outline-none sm:text-4xl"
                       >
                         ¿Qué es lo que más te preocupa hoy de tu caja?
                       </h1>

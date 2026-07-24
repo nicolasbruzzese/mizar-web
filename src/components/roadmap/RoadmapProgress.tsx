@@ -1,6 +1,5 @@
 import { TrendingUp } from "lucide-react";
 
-import { Badge } from "@/components/ui/Badge";
 import { Card } from "@/components/ui/Card";
 import { ProgressBar } from "@/components/ui/ProgressBar";
 
@@ -46,9 +45,8 @@ export function RoadmapProgress({
         />
       </div>
 
-      <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-border pt-4">
-        <span className="text-sm text-text-secondary">Finanzas básicas</span>
-        <Badge variant="teal">{percentage}%</Badge>
+      <div className="mt-4 border-t border-border pt-4">
+        <span className="text-sm font-semibold text-navy-900">Finanzas básicas</span>
       </div>
     </Card>
   );

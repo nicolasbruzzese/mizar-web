@@ -1,6 +1,6 @@
 "use client";
 
-import { Info } from "lucide-react";
+import { Check, Info } from "lucide-react";
 
 import { cn } from "@/lib/utils";
 
@@ -127,6 +127,7 @@ export function RegistrationDataFields({
         <label
           className={cn(
             "flex cursor-pointer items-start gap-3 rounded-2xl border bg-surface p-4 transition-[border-color,background-color,box-shadow] duration-200 hover:border-teal-600/45 focus-within:border-teal-600 focus-within:ring-3 focus-within:ring-teal-600/15",
+            value.acceptedTerms && "border-teal-600/70 bg-teal-50/60",
             errors.acceptedTerms && "border-danger",
             disabled && "cursor-not-allowed opacity-65",
           )}
@@ -146,8 +147,17 @@ export function RegistrationDataFields({
                 ? "acceptance-help acceptance-error"
                 : "acceptance-help"
             }
-            className="mt-0.5 size-5 shrink-0 accent-teal-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-600 focus-visible:ring-offset-2"
+            className="sr-only"
           />
+          <span
+            aria-hidden="true"
+            className={cn(
+              "mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-md border border-border bg-surface text-transparent transition-[border-color,background-color,color] duration-200",
+              value.acceptedTerms && "border-teal-600 bg-teal-600 text-white",
+            )}
+          >
+            <Check size={13} strokeWidth={3} />
+          </span>
           <span
             id="acceptance-help"
             className="text-sm leading-6 text-navy-900"

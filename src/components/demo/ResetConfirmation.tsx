@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useId, useRef } from "react";
+import { AlertTriangle } from "lucide-react";
 
 import { Button } from "@/components/ui/Button";
 
@@ -47,12 +48,20 @@ export function ResetConfirmation({
       aria-describedby={descriptionId}
       className="mt-4 rounded-2xl border border-danger/30 bg-danger-soft p-4 outline-none focus-visible:ring-2 focus-visible:ring-danger-dark focus-visible:ring-offset-2"
     >
-      <p id={titleId} className="font-heading text-base font-bold text-navy-950">
-        ¿Reiniciar la demo?
-      </p>
-      <p id={descriptionId} className="mt-1.5 text-sm leading-6 text-danger-dark">
-        {message}
-      </p>
+      <div className="flex items-start gap-3">
+        <AlertTriangle
+          aria-hidden="true"
+          className="mt-0.5 size-5 shrink-0 text-danger-dark"
+        />
+        <div className="min-w-0">
+          <p id={titleId} className="font-heading text-base font-bold text-navy-950">
+            ¿Reiniciar la demo?
+          </p>
+          <p id={descriptionId} className="mt-1.5 text-sm leading-6 text-danger-dark">
+            {message}
+          </p>
+        </div>
+      </div>
       <div className="mt-4 grid gap-2 sm:flex sm:justify-end">
         <Button type="button" variant="secondary" onClick={onCancel}>
           Cancelar

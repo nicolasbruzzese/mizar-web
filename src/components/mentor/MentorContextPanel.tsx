@@ -2,6 +2,7 @@ import { BookOpenCheck, Building2, MapPin, Target } from "lucide-react";
 
 import { Badge } from "@/components/ui/Badge";
 import { Card } from "@/components/ui/Card";
+import { ProgressBar } from "@/components/ui/ProgressBar";
 import type { MentorRequestContext } from "@/types/mentor";
 
 interface MentorContextPanelProps {
@@ -16,6 +17,8 @@ export function MentorContextPanel({
   const lessonCompleted = context.progress.completedLessons?.includes(
     "Cómo leer tu flujo de caja",
   );
+  const completedLessonsCount = lessonCompleted ? 4 : 3;
+  const totalLessonsCount = 7;
 
   return (
     <aside className="hidden min-h-0 xl:block" aria-labelledby="mentor-context-title">
@@ -65,13 +68,19 @@ export function MentorContextPanel({
           </div>
           <div className="flex gap-3">
             <BookOpenCheck className="mt-0.5 size-5 shrink-0 text-teal-700" aria-hidden="true" />
-            <div>
+            <div className="min-w-0 flex-1">
               <dt className="text-xs font-semibold uppercase tracking-[0.08em] text-text-secondary">
                 Recorrido
               </dt>
               <dd className="mt-1 font-semibold text-navy-900">
                 {lessonCompleted ? "4 de 7 lecciones" : "3 de 7 lecciones"}
               </dd>
+              <ProgressBar
+                className="mt-2"
+                size="thin"
+                value={(completedLessonsCount / totalLessonsCount) * 100}
+                ariaLabel={`Progreso del recorrido: ${completedLessonsCount} de ${totalLessonsCount} lecciones`}
+              />
             </div>
           </div>
         </dl>

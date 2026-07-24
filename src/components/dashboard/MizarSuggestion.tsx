@@ -5,7 +5,7 @@ import { Card } from "@/components/ui/Card";
 
 export function MizarSuggestion() {
   return (
-    <Card className="today-enter today-delay-5 border-teal-600/25 bg-teal-50 p-5 shadow-[0_8px_24px_rgba(0,158,155,0.05)] sm:p-6">
+    <Card className="today-enter today-delay-5 border-teal-600/25 bg-teal-50 p-5 sm:p-6">
       <div className="flex items-center gap-3">
         <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-teal-600 text-white shadow-sm">
           <Sparkles aria-hidden="true" size={20} />

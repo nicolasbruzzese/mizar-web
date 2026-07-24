@@ -1,5 +1,5 @@
 import { Fragment, type RefObject } from "react";
-import { Bot, UserRound } from "lucide-react";
+import { Sparkles, UserRound } from "lucide-react";
 
 import { cn } from "@/lib/utils";
 import type { MentorMessage } from "@/types";
@@ -39,7 +39,7 @@ export function MentorMessageList({
       aria-label="Conversación con Mentor Mizar"
       className="min-h-0 flex-1 overflow-y-auto bg-background/60 px-4 py-5 sm:px-5"
     >
-      <div className="mx-auto flex w-full max-w-[760px] flex-col gap-4">
+      <div className="mx-auto flex w-full max-w-[760px] flex-col gap-5">
         {messages.map((message) => {
           const fromMentor = message.role === "assistant";
 
@@ -56,12 +56,12 @@ export function MentorMessageList({
                 className={cn(
                   "flex size-8 shrink-0 items-center justify-center rounded-full",
                   fromMentor
-                    ? "bg-teal-100 text-teal-700"
+                    ? "bg-navy-900 text-teal-500"
                     : "bg-navy-800/10 text-navy-800",
                 )}
                 aria-hidden="true"
               >
-                {fromMentor ? <Bot className="size-4" /> : <UserRound className="size-4" />}
+                {fromMentor ? <Sparkles className="size-4" /> : <UserRound className="size-4" />}
               </span>
               <p
                 className={cn(
@@ -85,10 +85,10 @@ export function MentorMessageList({
             className="mentor-message-enter flex max-w-[92%] items-end gap-2.5 self-start"
           >
             <span
-              className="flex size-8 shrink-0 items-center justify-center rounded-full bg-teal-100 text-teal-700"
+              className="flex size-8 shrink-0 items-center justify-center rounded-full bg-navy-900 text-teal-500"
               aria-hidden="true"
             >
-              <Bot className="size-4" />
+              <Sparkles className="size-4" />
             </span>
             <div className="rounded-2xl rounded-bl-md border border-border bg-surface px-4 py-3 text-sm text-text-secondary shadow-sm">
               <span>Mizar está pensando</span>

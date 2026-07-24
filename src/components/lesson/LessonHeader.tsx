@@ -2,6 +2,7 @@ import Link from "next/link";
 import { ArrowLeft, BriefcaseBusiness, Clock3 } from "lucide-react";
 
 import { Badge } from "@/components/ui/Badge";
+import { Card } from "@/components/ui/Card";
 import { ProgressBar } from "@/components/ui/ProgressBar";
 import type { LessonData } from "@/data/lessons";
 
@@ -32,7 +33,7 @@ export function LessonHeader({
         Volver a la hoja de ruta
       </Link>
 
-      <div className="mt-4 rounded-2xl border border-border bg-surface p-4 shadow-[0_6px_24px_rgba(6,21,46,0.05)] sm:p-5">
+      <Card className="mt-4 p-5 sm:p-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <p className="font-semibold text-navy-900">
             Lección {lesson.position} de {lesson.totalLessons}
@@ -51,7 +52,7 @@ export function LessonHeader({
             ? `${progressPosition} de ${lesson.totalLessons} lecciones · Próxima lección desbloqueada`
             : `${lesson.position} de ${lesson.totalLessons} lecciones`}
         </p>
-      </div>
+      </Card>
 
       <div className="mt-7 sm:mt-9">
         <Badge variant="teal" className="gap-1.5">

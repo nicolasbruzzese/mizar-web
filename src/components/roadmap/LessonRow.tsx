@@ -32,16 +32,25 @@ export function LessonRow({
   const isCompleted = status === "completed";
   const isCurrent = status === "current";
   const isLocked = status === "locked";
+  const isTraveled = isCompleted || isCurrent;
 
   return (
     <li
       className={cn(
-        "flex min-w-0 items-center gap-3 px-4 py-4 sm:gap-4 sm:px-5",
+        "relative flex min-w-0 items-center gap-3 border-t px-4 py-4 first:border-t-0 sm:gap-4 sm:px-5",
+        isTraveled ? "border-teal-600/25" : "border-dashed border-border",
         isCurrent && "bg-teal-50/70",
         isLocked && "bg-background/45 text-text-secondary",
       )}
       aria-label={`${title}, ${statusLabels[status]}`}
     >
+      {isCurrent && (
+        <span
+          className="absolute inset-y-0 left-0 w-1 rounded-r-full bg-teal-600"
+          aria-hidden="true"
+        />
+      )}
+
       <span
         className={cn(
           "flex size-9 shrink-0 items-center justify-center rounded-full border text-sm font-bold",
@@ -71,6 +80,7 @@ export function LessonRow({
             {title}
           </h3>
           {isCurrent && <Badge variant="teal">Actual</Badge>}
+          {isLocked && <Badge variant="proximamente">Próximamente</Badge>}
         </div>
         <p className="mt-1 text-xs font-medium text-text-secondary sm:text-sm">
           Lección · {duration}

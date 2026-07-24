@@ -43,10 +43,10 @@ export function DesktopSidebar() {
                   href={item.href}
                   aria-current={active ? "page" : undefined}
                   className={cn(
-                    "relative flex min-h-12 items-center gap-3 rounded-xl px-4 py-3 text-sm font-semibold transition-[background-color,color] duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500 focus-visible:ring-offset-2 focus-visible:ring-offset-navy-950",
+                    "group relative flex min-h-12 items-center gap-3 rounded-xl px-4 py-3 text-sm font-semibold transition-[background-color,color] duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500 focus-visible:ring-offset-2 focus-visible:ring-offset-navy-950",
                     active
                       ? "bg-white/12 text-white"
-                      : "text-white/68 hover:bg-white/[0.07] hover:text-white",
+                      : "text-white/68 hover:bg-white/[0.08] hover:text-white",
                   )}
                 >
                   {active ? (
@@ -58,7 +58,10 @@ export function DesktopSidebar() {
                   <Icon
                     aria-hidden="true"
                     size={20}
-                    className={active ? "text-teal-500" : "text-white/55"}
+                    className={cn(
+                      "transition-colors duration-200",
+                      active ? "text-teal-500" : "text-white/55 group-hover:text-white/80",
+                    )}
                   />
                   <span>{item.label}</span>
                 </Link>

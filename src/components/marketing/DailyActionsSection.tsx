@@ -31,7 +31,7 @@ export function DailyActionsSection() {
             eyebrow="Un paso por día"
             title="Aprendé, Hacé y Atención"
             description="Tres focos claros para avanzar sin sumar otra lista interminable de pendientes."
-            className="[&_h2]:text-white [&_p]:text-teal-100"
+            className="[&_h2]:text-white [&_p:first-of-type]:text-teal-500 [&_p:last-of-type]:text-teal-100"
           />
         </Reveal>
         <div className="mt-8 grid gap-4 md:grid-cols-3">

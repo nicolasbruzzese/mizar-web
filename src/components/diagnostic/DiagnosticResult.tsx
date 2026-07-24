@@ -1,13 +1,16 @@
-import { ArrowRight, Check, GraduationCap } from "lucide-react";
+import { ArrowRight, Check, ShieldCheck } from "lucide-react";
 
 import { Badge } from "@/components/ui/Badge";
 import { ButtonLink } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { diagnosticResultCopy } from "@/data/financialDiagnostic";
+import { cn } from "@/lib/utils";
 
 interface DiagnosticResultProps {
   level: number;
 }
+
+const RESULT_LEVEL_COUNT = Object.keys(diagnosticResultCopy).length;
 
 export function DiagnosticResult({ level }: DiagnosticResultProps) {
   return (
@@ -19,9 +22,22 @@ export function DiagnosticResult({ level }: DiagnosticResultProps) {
         >
           <Check className="size-7" strokeWidth={2.5} />
         </div>
-        <Badge variant="teal" className="mt-5">
-          Orientación inicial completada
-        </Badge>
+
+        <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
+          <Badge variant="teal">Orientación inicial completada</Badge>
+          <div className="flex items-center gap-1.5" aria-hidden="true">
+            {Array.from({ length: RESULT_LEVEL_COUNT }).map((_, index) => (
+              <span
+                key={index}
+                className={cn(
+                  "h-1.5 w-6 rounded-full bg-white/70 sm:w-7",
+                  index < level && "bg-teal-700",
+                )}
+              />
+            ))}
+          </div>
+        </div>
+
         <h1
           id="diagnostic-result-title"
           tabIndex={-1}
@@ -37,21 +53,26 @@ export function DiagnosticResult({ level }: DiagnosticResultProps) {
         </p>
 
         <div className="mt-6 flex items-start gap-3 rounded-2xl border border-border bg-background p-4">
-          <GraduationCap className="mt-0.5 size-5 shrink-0 text-teal-700" aria-hidden="true" />
+          <ShieldCheck className="mt-0.5 size-5 shrink-0 text-teal-700" aria-hidden="true" />
           <p className="text-sm leading-6 text-text-secondary">
             Este resultado es una orientación educativa inicial. No reemplaza un diagnóstico
             financiero profesional.
           </p>
         </div>
 
-        <ButtonLink
-          href="/plan"
-          size="lg"
-          className="mt-6 w-full sm:w-auto"
-          trailingIcon={<ArrowRight className="size-4" aria-hidden="true" />}
-        >
-          Ver mi hoja de ruta
-        </ButtonLink>
+        <div className="mt-6 border-t border-border pt-6">
+          <p className="text-xs font-bold uppercase tracking-[0.16em] text-teal-700">
+            Próximo paso
+          </p>
+          <ButtonLink
+            href="/plan"
+            size="lg"
+            className="mt-3 w-full sm:w-auto"
+            trailingIcon={<ArrowRight className="size-4" aria-hidden="true" />}
+          >
+            Ver mi hoja de ruta
+          </ButtonLink>
+        </div>
       </div>
     </Card>
   );

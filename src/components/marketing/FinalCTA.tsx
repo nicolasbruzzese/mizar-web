@@ -11,7 +11,7 @@ export function FinalCTA() {
           <div className="absolute -right-20 -top-24 size-64 rounded-full bg-teal-600/15 blur-3xl" aria-hidden="true" />
           <div className="relative mx-auto max-w-3xl">
             <Sparkles aria-hidden="true" className="mx-auto mb-5 text-teal-500" size={28} />
-            <h2 className="font-heading text-3xl font-semibold leading-tight tracking-tight sm:text-4xl">
+            <h2 className="text-balance font-heading text-3xl font-semibold leading-tight tracking-tight sm:text-4xl">
               Tu negocio no necesita más información. Necesita un próximo paso claro.
             </h2>
             <p className="mx-auto mt-4 max-w-xl text-lg leading-8 text-teal-100">

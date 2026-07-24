@@ -5,7 +5,7 @@ import { UserSummary } from "@/components/layout/UserSummary";
 
 export function MobileHeader() {
   return (
-    <header className="sticky top-0 z-30 border-b border-border/80 bg-background/95 px-5 backdrop-blur-md lg:hidden">
+    <header className="sticky top-0 z-30 border-b border-border/80 bg-background/95 px-5 backdrop-blur-md sm:px-6 md:px-8 lg:hidden">
       <div className="mx-auto flex h-16 max-w-[900px] items-center justify-between gap-3">
         <Link
           href="/hoy"

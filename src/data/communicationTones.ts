@@ -9,15 +9,13 @@ export interface CommunicationToneOption {
   value: CommunicationTone;
   label: string;
   description: string;
-  example: string;
 }
 
 export { DEFAULT_COMMUNICATION_TONE, isCommunicationTone };
 
 export const communicationToneOptions: readonly CommunicationToneOption[] =
-  communicationToneConfigs.map(({ id, label, description, example }) => ({
+  communicationToneConfigs.map(({ id, label, description }) => ({
     value: id,
     label,
     description,
-    example,
   }));

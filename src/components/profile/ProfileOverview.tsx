@@ -31,7 +31,7 @@ export function ProfileUserCard({ className }: { className?: string }) {
               Tus datos
             </h2>
           </div>
-          <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-teal-50 text-teal-700 ring-1 ring-inset ring-teal-600/20">
+          <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-teal-50 text-teal-700 ring-1 ring-inset ring-teal-600/20">
             <UserRound aria-hidden="true" size={21} />
           </span>
         </div>

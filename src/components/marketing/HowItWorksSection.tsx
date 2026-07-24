@@ -39,7 +39,7 @@ export function HowItWorksSection() {
             const Icon = step.icon;
             return (
               <Reveal key={step.title} delay={index * 90} className="relative h-full">
-                <div className="h-full rounded-2xl border border-border bg-surface p-6 text-center">
+                <div className="h-full rounded-2xl border border-border bg-surface p-6 text-center shadow-[0_8px_30px_rgba(6,21,46,0.06)]">
                   <div className="relative mx-auto mb-5 flex size-16 items-center justify-center rounded-2xl border border-teal-500/25 bg-teal-50 text-teal-700">
                     <Icon aria-hidden="true" size={26} />
                     <span className="absolute -right-2 -top-2 flex size-7 items-center justify-center rounded-full bg-navy-900 text-xs font-bold text-white">

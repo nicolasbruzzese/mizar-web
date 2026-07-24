@@ -28,7 +28,7 @@ export function LandingHeader() {
 
   return (
     <>
-      <header className="sticky top-0 z-50 h-[72px] border-b border-border/80 bg-white/90 backdrop-blur-md">
+      <header className="sticky top-0 z-50 h-[72px] border-b border-border/80 bg-surface/90 backdrop-blur-md">
       <a
         href="#contenido-principal"
         className="pointer-events-none fixed left-4 top-3 z-[60] inline-flex min-h-11 -translate-y-[160%] items-center rounded-lg bg-navy-950 px-4 py-2.5 font-semibold text-white opacity-0 transition-[opacity,transform] duration-200 focus:pointer-events-auto focus:translate-y-0 focus:opacity-100 focus:outline-none focus:ring-2 focus:ring-teal-500 focus:ring-offset-2"
@@ -39,7 +39,7 @@ export function LandingHeader() {
         <Link
           href="/"
           aria-label="Mizar, ir al inicio"
-          className="rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-600 focus-visible:ring-offset-4"
+          className="rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-600 focus-visible:ring-offset-2"
         >
           <Image
             src="/brand/mizar-logo.png.png"

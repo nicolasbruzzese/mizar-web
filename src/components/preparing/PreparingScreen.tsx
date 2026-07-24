@@ -108,6 +108,11 @@ export function PreparingScreen() {
                 <>
                   <span
                     aria-hidden="true"
+                    style={{ animationDelay: "500ms" }}
+                    className="preparing-pulse absolute -inset-2 rounded-full border border-teal-500/15 sm:-inset-3"
+                  />
+                  <span
+                    aria-hidden="true"
                     className="preparing-pulse absolute inset-1 rounded-full border border-teal-500/30 bg-teal-50"
                   />
                   <Image
@@ -121,9 +126,15 @@ export function PreparingScreen() {
                   />
                 </>
               ) : (
-                <div className="preparing-check-enter flex size-24 items-center justify-center rounded-full border border-teal-600/25 bg-teal-50 text-teal-700 sm:size-28">
-                  <Check aria-hidden="true" size={48} strokeWidth={2.5} />
-                </div>
+                <>
+                  <span
+                    aria-hidden="true"
+                    className="absolute inset-0 m-auto size-24 rounded-full bg-teal-100/60 blur-xl sm:size-28"
+                  />
+                  <div className="preparing-check-enter relative flex size-24 items-center justify-center rounded-full border border-teal-600/25 bg-teal-50 text-teal-700 sm:size-28">
+                    <Check aria-hidden="true" size={48} strokeWidth={2.5} />
+                  </div>
+                </>
               )}
             </div>
 
@@ -154,8 +165,10 @@ export function PreparingScreen() {
                 <p
                   key={message}
                   className={cn(
-                    "absolute inset-0 flex items-center justify-center text-sm font-semibold leading-6 text-navy-900 transition-opacity duration-300 ease-in-out",
-                    !isReady && index === messageIndex ? "opacity-100" : "opacity-0",
+                    "absolute inset-0 flex items-center justify-center text-sm font-semibold leading-6 text-navy-900 transition-[opacity,transform] duration-300 ease-in-out motion-reduce:transition-none",
+                    !isReady && index === messageIndex
+                      ? "translate-y-0 opacity-100"
+                      : "translate-y-1 opacity-0",
                   )}
                 >
                   {message}

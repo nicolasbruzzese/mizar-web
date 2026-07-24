@@ -43,7 +43,7 @@ export function LessonContent({ lesson }: LessonContentProps) {
   }
 
   return (
-    <PageContainer width="reading" className="lesson-enter max-w-[800px]">
+    <PageContainer width="reading" className="lesson-enter">
       <article className="space-y-9 sm:space-y-11">
         <LessonHeader
           lesson={lesson}

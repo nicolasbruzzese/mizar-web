@@ -55,11 +55,11 @@ export function BusinessNameHeroForm() {
     >
       <label
         htmlFor="business-name-input"
-        className="mb-2.5 block text-base font-semibold text-navy-900 sm:text-lg"
+        className="mb-2.5 block font-heading text-base font-semibold tracking-tight text-navy-950 sm:text-lg"
       >
         ¿Cómo se llama tu negocio?
       </label>
-      <div className="flex flex-col gap-2.5 rounded-2xl border border-border bg-surface/90 p-2.5 text-left shadow-[0_14px_38px_rgba(6,21,46,0.09)] backdrop-blur-md transition-[border-color,box-shadow] duration-200 focus-within:border-teal-600 focus-within:shadow-[0_16px_42px_rgba(0,158,155,0.14)] focus-within:ring-3 focus-within:ring-teal-600/15 sm:flex-row">
+      <div className="flex flex-col gap-2.5 rounded-2xl border border-border bg-surface/90 p-2.5 text-left shadow-[0_14px_36px_rgba(6,21,46,0.1)] backdrop-blur-md transition-[border-color,box-shadow] duration-200 focus-within:border-teal-600 focus-within:shadow-[0_6px_20px_rgba(0,158,155,0.11)] focus-within:ring-3 focus-within:ring-teal-600/15 sm:flex-row">
         <input
           ref={inputRef}
           id="business-name-input"
